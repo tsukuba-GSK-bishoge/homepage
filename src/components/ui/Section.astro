@@ -1,11 +1,6 @@
 ---
-/**
- * 見出し付きのセクション。小さな英字ラベル + 日本語見出し + 短い下線。
- */
 interface Props {
-  /** 見出し上のタグに表示する英字ラベル */
   en?: string;
-  /** 日本語の見出し。省略時は見出しを表示しない */
   title?: string;
   id?: string;
 }
@@ -56,7 +51,7 @@ const headingId = id ? `${id}-heading` : undefined;
       width: 2.5rem;
       height: 4px;
       border-radius: 4px;
-      background-color: var(--color-theme);
+      background-color: var(--color-pink);
     }
   }
 
@@ -71,7 +66,7 @@ const headingId = id ? `${id}-heading` : undefined;
 
   .title {
     margin: 0;
-    font-family: var(--font-round);
+    font-family: var(--font-base);
     font-size: min(1.65rem, 6vw);
     font-weight: 700;
     line-height: 1.5;

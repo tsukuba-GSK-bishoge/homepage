@@ -1,11 +1,10 @@
 ---
-// 本文フォント (Noto Sans JP)。OS に依存せず同じ見た目にするためセルフホストする。
-// 文字種ごとに分割されており、ページで使う文字を含むファイルだけが読み込まれる
 import "@fontsource/zen-maru-gothic/500.css";
 import "../styles/global.css";
+import SiteCursor from "../components/SiteCursor.astro";
 import fs from "node:fs";
 import path from "node:path";
-import { PAGE_OG_IMAGE } from "../utils/pageOgImage";
+import { PAGE_OG_IMAGES, PAGE_OG_WIDTH, PAGE_OG_HEIGHT } from "../utils/pageOgImage";
 import {
   DEFAULT_OG_IMAGE,
   SITE_DESCRIPTION,
@@ -31,7 +30,7 @@ export interface Props {
   /** meta description と og:description。検索結果に表示されるため 120 文字程度までが目安 */
   description?: string;
   ogType?: "website" | "article";
-  /** 省略時はトップページのファーストビューのスクリーンショット (public/og/home.jpg) か、サイト共通の画像 */
+  /** 省略時はページのファーストビュー画像を使う */
   ogImage?: OgImage;
   /** 記事の公開日時 (ISO 8601)。ogType が article のときに出力する */
   publishedTime?: string;
@@ -53,14 +52,17 @@ const {
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 
-// ogImage を指定しないページ (作品・ブログ記事以外) は、scripts/capture-page-ogp.mjs で撮った
-// トップページのファーストビューのスクリーンショットを共通で使う。まだ撮っていなければサイト共通の画像にする
-const screenshotPath = `/${PAGE_OG_IMAGE}`;
-const hasScreenshot = fs.existsSync(path.join(process.cwd(), "public", screenshotPath));
+const screenshot = PAGE_OG_IMAGES[Astro.url.pathname];
 const ogImage: OgImage =
   ogImageProp ??
-  (hasScreenshot
-    ? { src: screenshotPath, width: 1200, height: 630, type: "image/jpeg", alt: `${SITE_TITLE} トップページ` }
+  (screenshot && fs.existsSync(path.join(process.cwd(), "public", screenshot))
+    ? {
+        src: `/${screenshot}`,
+        width: PAGE_OG_WIDTH,
+        height: PAGE_OG_HEIGHT,
+        type: "image/jpeg",
+        alt: `${title}のファーストビュー`,
+      }
     : DEFAULT_OG_IMAGE);
 const ogImageUrl = new URL(ogImage.src, Astro.site).href;
 ---
@@ -82,9 +84,10 @@ const ogImageUrl = new URL(ogImage.src, Astro.site).href;
     <link rel="preload" href="/private-fonts/fonts/CHI_SavannaG-R.otf" as="font" type="font/otf" crossorigin />
 
     <!-- アイコン (https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs) -->
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="apple-mobile-web-app-title" content={SITE_SHORT_NAME} />
 
@@ -111,5 +114,6 @@ const ogImageUrl = new URL(ogImage.src, Astro.site).href;
   </head>
   <body>
     <slot />
+    <SiteCursor />
   </body>
 </html>

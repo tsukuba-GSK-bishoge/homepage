@@ -14,15 +14,13 @@ const url = `/works/${work.id}/`;
 ---
 
 <Card as="article" class="work">
-  <a class="visual" href={url} tabindex="-1" aria-hidden="true">
-    <Image
-      src={loadKeyVisual(work.id)}
-      alt=""
-      class="key-visual"
-      widths={[360, 720]}
-      sizes="(max-width: 767.98px) 90vw, 320px"
-    />
-  </a>
+  <Image
+    src={loadKeyVisual(work.id)}
+    alt=""
+    class="key-visual"
+    widths={[360, 720]}
+    sizes="(max-width: 767.98px) 90vw, 320px"
+  />
   <div class="text">
     <h2 class="title"><a href={url}>{work.data.title}</a></h2>
     <p class="description">{work.data.description}</p>
@@ -48,29 +46,18 @@ const url = `/works/${work.id}/`;
     }
   }
 
-  /* キービジュアルは余白なしで枠に収める */
-  .visual {
-    display: block;
-    overflow: hidden;
-    border: 2px solid var(--color-border);
-    border-radius: 1.25rem;
-    transition: border-color 0.2s;
-
-    &:hover {
-      border-color: var(--color-theme);
-    }
-  }
-
   .key-visual {
     display: block;
     width: 100%;
+    border: 2px solid var(--color-pink);
+    border-radius: 1.25rem;
   }
 
   .title {
     margin: 0 0 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--patch-edge, var(--color-border));
-    font-family: var(--font-round);
+    border-bottom: 1px solid var(--patch-edge);
+    font-family: var(--font-base);
     font-size: min(1.7rem, 7vw);
     font-weight: 700;
     line-height: 1.4;
@@ -88,7 +75,6 @@ const url = `/works/${work.id}/`;
 
   .description {
     margin: 0;
-    /* 長い紹介文は 5 行で切り、続きは個別ページで読んでもらう */
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 5;

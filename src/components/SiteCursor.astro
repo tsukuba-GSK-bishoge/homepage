@@ -1,0 +1,138 @@
+<div id="site-cursor" class="site-cursor" aria-hidden="true" hidden>
+  <span class="follower"><span class="hint">Click!</span></span>
+  <span class="tip"></span>
+</div>
+
+<style>
+  :global(html[data-site-cursor], html[data-site-cursor] *) {
+    cursor: none !important;
+  }
+
+  .site-cursor {
+    --cursor-color: color-mix(in srgb, var(--color-pink) 60%, var(--color-accent));
+    --cursor-hover-color: #718874;
+    --cursor-current-color: var(--cursor-color);
+
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+
+    &[data-action] {
+      --cursor-current-color: var(--cursor-hover-color);
+    }
+  }
+
+  .follower,
+  .tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: -50% -50%;
+  }
+
+  .tip {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background-color: var(--cursor-current-color);
+    transition:
+      clip-path 200ms ease,
+      background-color 200ms ease,
+      width 200ms ease,
+      height 200ms ease,
+      border-radius 200ms ease;
+  }
+
+  .follower {
+    width: 2.85rem;
+    height: 2.85rem;
+    border: 2px solid var(--cursor-current-color);
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--cursor-current-color) 18%, transparent);
+    transition:
+      transform 400ms cubic-bezier(0.165, 0.84, 0.44, 1),
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .hint {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 50%;
+    translate: -50% 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-action] .tip {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 0;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  }
+
+  [data-action] .hint {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const cursor = document.querySelector<HTMLElement>("#site-cursor");
+  const tip = cursor?.querySelector<HTMLElement>(".tip");
+  const follower = cursor?.querySelector<HTMLElement>(".follower");
+
+  if (cursor && tip && follower) {
+    const root = document.documentElement;
+    const available = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
+    const nativeCursorTargets = 'input, textarea, select, iframe, [contenteditable]:not([contenteditable="false"])';
+    const actions = 'a[href], button:not(:disabled), summary, label[for], [role="button"], [role="link"]';
+
+    const hide = () => {
+      cursor.hidden = true;
+      root.removeAttribute("data-site-cursor");
+    };
+
+    document.addEventListener(
+      "pointermove",
+      (event) => {
+        const target = event.target;
+        if (
+          !available.matches ||
+          event.pointerType !== "mouse" ||
+          !(target instanceof Element) ||
+          target.closest(nativeCursorTargets)
+        ) {
+          hide();
+          return;
+        }
+
+        const position = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+        tip.style.transform = position;
+        follower.style.transform = position;
+        cursor.toggleAttribute("data-action", Boolean(target.closest(actions)));
+
+        if (cursor.hidden) {
+          cursor.hidden = false;
+          root.setAttribute("data-site-cursor", "");
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("pointerout", (event) => {
+      if (!event.relatedTarget) hide();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse") hide();
+    });
+    document.addEventListener("pointercancel", hide);
+    window.addEventListener("blur", hide);
+    available.addEventListener("change", hide);
+  }
+</script>
