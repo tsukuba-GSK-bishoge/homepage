@@ -1,227 +1,406 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import { getCollection } from "astro:content";
-const news = await getCollection("news");
-import Header from "../components/Header.astro";
-import Slider from "../components/Slider.astro";
-import Footer from "../components/Footer.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import PageTitle from "../components/ui/PageTitle.astro";
+import Card from "../components/ui/Card.astro";
+import Accent from "../components/ui/Accent.astro";
+import LinkButton from "../components/ui/LinkButton.astro";
 import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import { getSortedPosts, postUrl, toIsoDate } from "../utils/blog";
+import { loadKeyVisual } from "../utils/keyVisual";
+import { websiteGraph } from "../utils/structuredData";
+import ContactCta from "../components/ContactCta.astro";
 
-import tarinaiTenshisama from "../assets/tarinai-tenshisama-keyvisual.webp";
-import pure from "../assets/pure.webp";
-import otogi from "../assets/otogi.webp";
-import shinkan from "../assets/gsk-shinkan2026.jpg";
-import kazariwaku from "../assets/kazariwaku.webp";
+// ファーストビューは上半身だけを切り出した画像 (全身は ABOUT のキャラクター紹介に置く)
+import bishogechanUpper from "../assets/bishogechan-upper.webp";
+
+/** トップページに表示するブログ記事の件数 (残りはブログ一覧で見られる) */
+const POST_LIMIT = 3;
+const posts = (await getSortedPosts()).slice(0, POST_LIMIT);
+// ブラウザで遊べる作品を先頭に並べる
+const works = (await getCollection("works")).sort(
+  (a, b) => Number(Boolean(b.data.play)) - Number(Boolean(a.data.play))
+);
 ---
 
-<Layout>
-  <Header selected="HOME" />
-  <Slider
-    images={[
-      { src: shinkan, url: "https://x.com/gsk_shinkan/status/2038848823603425384" },
-      { src: tarinaiTenshisama, url: "/works/tarinai-tenshisama" },
-      { src: pure, url: "/" },
-      { src: otogi, url: "/" },
-    ]}
-  />
-
-  <main>
-    <div class="wave-box">
-      <Image src={kazariwaku} alt="飾り上" class="wave-img top" />
-      <div class="wave-text">
-        <p>
-          「Philia」は<br />筑波大学文化系サークル連合会所属<br />現代視覚文化研究会美少女ゲーム制作班の<br
-          />ノベルゲームブランドです。
-        </p>
+<PageLayout selected="HOME" jsonLd={websiteGraph(Astro.site!)}>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-text">
+      <p class="hero-en" aria-hidden="true">NOVEL GAME BRAND</p>
+      <h2 class="hero-title" id="hero-heading">
+        <span>ノベルゲームブランド</span><span>「Philia」</span>
+      </h2>
+      <p class="hero-lead">
+        筑波大学文化系サークル連合会所属、現代視覚文化研究会 美少女ゲーム制作班のノベルゲームブランドです。
+      </p>
+      <div class="hero-actions">
+        <LinkButton href="/works/">作品を見る</LinkButton>
+        <LinkButton href="/about/">班について</LinkButton>
       </div>
     </div>
+    <figure class="hero-figure">
+      <Image
+        src={bishogechanUpper}
+        alt=""
+        class="hero-image"
+        widths={[320, 640]}
+        sizes="(max-width: 767.98px) 280px, 320px"
+        loading="eager"
+      />
+      <figcaption class="hero-caption">
+        <a href="/about/#character">
+          <span class="hero-caption-label">Philia 公式イメージキャラクター</span>
+          <span class="hero-caption-name">びしょげちゃん</span>
+        </a>
+      </figcaption>
+    </figure>
+  </section>
 
-    <div id="news-list">
-      <h1 id="news"><span>×××</span>　NEWS　<span>×××</span></h1>
+  <section class="block" aria-labelledby="about-heading">
+    <PageTitle en="ABOUT" ja="現代視覚文化研究会美少女ゲーム制作班とは？" as="h2" id="about-heading" />
+    <div class="about">
+      <Card as="article" class="about-item">
+        <h3>何をしている？</h3>
+        <p>
+          主に<Accent>ノベルゲーム（美少女ゲーム/PCゲーム）</Accent>の制作を行い、毎年夏/冬に開催される<Accent
+            >コミックマーケット</Accent
+          >や<Accent>コミティア</Accent>などの同人誌即売会で作品を頒布することを目標としています。
+        </p>
+      </Card>
+      <Card as="article" class="about-item">
+        <h3>いつ・どこで？</h3>
+        <p>
+          <Accent>毎週木曜日</Accent>に、筑波大学内の文化系サークル館にある<Accent>BOX</Accent
+          >でミーティングを行っています（2025年4月現在）。
+        </p>
+      </Card>
+      <Card as="article" class="about-item">
+        <h3>どうやって作る？</h3>
+        <p>
+          2024年10月より新しい班体制に生まれ変わり、毎年春と夏の年二回、<Accent>企画発表会</Accent
+          >を行うことで作品企画を立てられるようになりました。
+        </p>
+      </Card>
+      <Card as="article" class="about-item">
+        <h3>どんな役職がある？</h3>
+        <p>主な役職は<Accent>シナリオ、原画、スクリプト、制作進行、広報</Accent>などがあります。</p>
+      </Card>
+    </div>
+    <p class="welcome">
+      <Accent>新入生</Accent>の他、<Accent>上級生</Accent>の新規加入も歓迎しています。是非新歓等お越しください！
+    </p>
+    <div class="actions">
+      <LinkButton href="/about/">班についてもっと見る</LinkButton>
+      <LinkButton href="/members/">入班希望の方はこちら</LinkButton>
+    </div>
+  </section>
 
+  <section class="block" aria-labelledby="works-heading">
+    <PageTitle en="WORKS" ja="作品紹介" as="h2" id="works-heading" />
+    <ul class="work-grid">
       {
-        news.map((article) => (
-          <article class="news-line">
-            <p>{article.data.date}</p>
-            <h1>
-              <a href={"/news/#" + article.id}>{article.data.description}</a>
-            </h1>
-          </article>
+        works.map((work) => (
+          <li>
+            <a class="work-item" href={`/works/${work.id}/`}>
+              <Image
+                src={loadKeyVisual(work.id)}
+                alt=""
+                class="work-image"
+                widths={[240, 480]}
+                sizes="(max-width: 767.98px) 45vw, 170px"
+              />
+              <span class="work-title">{work.data.title}</span>
+            </a>
+          </li>
         ))
       }
-      <a id="news-link" href="/news">&gt;&gt; 他のニュースも見る</a>
+    </ul>
+    <div class="actions">
+      <LinkButton href="/works/">作品をもっと見る</LinkButton>
     </div>
+  </section>
 
-    <h3>現代視覚文化研究会美少女ゲーム制作班とは？</h3>
+  <section class="block" aria-labelledby="blog-heading">
+    <PageTitle en="BLOG" ja="ブログ" as="h2" id="blog-heading" />
+    <ul class="post-list">
+      {
+        posts.map((post) => (
+          <Card as="li" class="post-item">
+            <a href={postUrl(post.id)}>
+              <time class="post-date" datetime={toIsoDate(post.data.date)}>
+                {post.data.date}
+              </time>
+              <span class="post-title">{post.data.title}</span>
+              <span class="post-arrow" aria-hidden="true">
+                ›
+              </span>
+            </a>
+          </Card>
+        ))
+      }
+    </ul>
+    <div class="actions">
+      <LinkButton href="/blog/">ブログをもっと見る</LinkButton>
+    </div>
+  </section>
 
-    <p>
-      筑波大学現代視覚文化研究会美少女ゲーム制作班では、<br />
-      主に<span>ノベルゲーム（美少女ゲーム/PCゲーム）</span>の制作を行い、毎年夏/冬に開催される<span
-        >コミックマーケット</span
-      >や<span>コミティア</span>などの<br />
-      同人誌即売会で作品を頒布することを目標としています。<br />
-      2025年4月の現在では<span>毎週木曜日</span>に筑波大学内の文化系サークル館にある<span>BOX</span
-      >でミーティングを行っています。
-    </p>
-
-    <p>
-      2024年10月より新しい班体制に生まれ変わり、<br />
-      毎年春と夏の年二回、<span>企画発表会</span>を行うことで作品企画を立てられるようになりました。<br />
-      主な役職は<span>シナリオ、原画、スクリプト、制作進行、広報</span>などがあります。
-    </p>
-
-    <p>
-      <span>新入生</span>の他、<span>上級生</span>の新規加入も歓迎しています。是非新歓等お越しください！
-    </p>
-
-    <a href="/members">入班希望の方はこちら</a>
-
-    <h2 id="twitter-heading">Twitter</h2>
-    <a class="twitter-timeline" href="https://twitter.com/tsukuba_bishojo?ref_src=twsrc%5Etfw"
-      >Tweets by tsukuba_bishojo</a
-    >
-    <script is:inline async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-  </main>
-
-  <Footer />
-</Layout>
+  <section class="block" aria-labelledby="contact-heading">
+    <PageTitle en="CONTACT" ja="お問い合わせ" as="h2" id="contact-heading" />
+    <ContactCta />
+  </section>
+</PageLayout>
 
 <style>
-  #news {
-    font-family: "CHI_SavannaG";
-  }
-  h3 {
-    font-weight: 400;
-    text-align: center;
-  }
-  span {
-    color: #e761a4;
-  }
-  .wave-box {
-    position: relative;
+  /* ファーストビュー: 左に紹介文、右にイメージキャラクター。狭い画面では縦に並べて中央揃え */
+  .hero {
     display: grid;
-    place-items: center;
-    width: min(100%, 32rem);
-    margin: 0 auto;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 4rem;
+
+    @media screen and (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 1.5rem;
+      text-align: center;
+    }
   }
 
-  .wave-img {
-    grid-area: 1 / 1;
-    width: 100%;
-    height: auto;
+  .hero-en {
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+  }
+
+  .hero-title {
+    margin: 0.5rem 0 1.25rem;
+    font-family: var(--font-round);
+    font-size: min(2.2rem, 7.5vw);
+    font-weight: 700;
+    line-height: 1.4;
+
+    /* 「ノベルゲームブランド」「「Philia」」の途中では改行しない */
+    span {
+      display: inline-block;
+    }
+  }
+
+  .hero-lead {
+    margin: 0;
+    max-width: 30em;
+    font-size: 1.05rem;
+    line-height: 1.9;
+
+    @media screen and (max-width: 767.98px) {
+      text-align: left;
+    }
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+
+    @media screen and (max-width: 767.98px) {
+      justify-content: center;
+    }
+  }
+
+  .hero-figure {
+    margin: 0;
+    text-align: center;
+
+    @media screen and (max-width: 767.98px) {
+      grid-row: 1;
+    }
+  }
+
+  /* 上半身の切り抜き。腰の切り口が目立たないよう、下端をふわっと消す */
+  .hero-image {
     display: block;
+    margin-inline: auto;
+    width: 320px;
+    height: auto;
+    mask-image: linear-gradient(to bottom, #000 78%, transparent);
+
+    @media screen and (max-width: 767.98px) {
+      width: 280px;
+    }
   }
 
-  .wave-text {
-    grid-area: 1 / 1;
-    width: min(100%, 24rem);
-    text-align: center;
-    color: #0f1419;
-    font-family: sans-serif;
-    font-size: clamp(0.92rem, 0.8rem + 0.45vw, 1.12rem);
-    line-height: 1.65;
-    padding: 2.75rem 3.5rem;
-    box-sizing: border-box;
+  /* 立ち絵の下に「イメージキャラクター / びしょげちゃん」と小さく添える (ABOUT のキャラクター紹介へのリンク) */
+  .hero-caption {
+    margin-top: -0.5rem;
+    line-height: 1.5;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover .hero-caption-name,
+      &:focus-visible .hero-caption-name {
+        text-decoration: underline 2px var(--color-theme);
+        text-underline-offset: 0.25em;
+      }
+    }
   }
 
-  .wave-text p {
+  .hero-caption-label {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+  }
+
+  .hero-caption-name {
+    display: block;
+    font-family: var(--font-round);
+    font-weight: 700;
+  }
+
+  .block {
+    margin-block: 5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 見出し下の余白はセクション内では少し詰める */
+    > :global(.page-title) {
+      margin-bottom: 2rem;
+    }
+  }
+
+  /* 記事は 1 件ずつ独立した横長のカードにする (カード全体がリンク) */
+  .post-list {
+    display: grid;
+    gap: 1rem;
     margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  h3 {
-    background-image: linear-gradient(to right, #ebceff, #ffdaf4, #fffee0);
+  .post-item {
+    padding: 0;
+    transition: border-color 0.2s;
+
+    &:has(a:hover, a:focus-visible) {
+      border-color: var(--color-theme);
+    }
+  }
+
+  .post-item a {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.4rem 2rem;
+    color: inherit;
+    text-decoration: none;
+
+    @media screen and (max-width: 767.98px) {
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      padding: 1.25rem 1.5rem;
+    }
+  }
+
+  .post-arrow {
+    margin-left: auto;
+    color: var(--color-accent);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .post-date {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+  }
+
+  .post-title {
+    font-weight: bold;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+
+    @media screen and (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+    }
+
+    h3 {
+      margin: 0 0 0.5rem;
+      font-family: var(--font-round);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .work-grid {
+    display: grid;
+    /* 本文幅 880px で 5 列、狭い画面では 2 列になる */
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 38vw), 1fr));
+    gap: 1.75rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 作品は白いフチの写真のように並べる */
+  .work-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 0.6rem 0.6rem 0.9rem;
+    background-color: #ffffff;
+    border: 2px solid var(--color-border);
+    border-radius: 1.25rem;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-theme);
+    }
+  }
+
+  .work-image {
+    display: block;
     width: 100%;
-    height: 100px; /* 高さ少し高く */
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 0.8rem;
+  }
+
+  .work-title {
+    font-weight: 700;
+    line-height: 1.5;
     text-align: center;
-    display: flex; /* ← 中央揃えのためflex使います！ */
-    align-items: center; /* 縦方向中央揃え */
-    justify-content: center; /* 横方向中央揃え */
-    font-weight: 400;
-    font-size: 1.5rem; /* 少し大きめ */
   }
 
-  main {
-    color: #0f1419;
-    font-family: sans-serif;
-    padding: 4rem;
+  .welcome {
+    margin: 2rem 0 0;
   }
 
-  @media screen and (max-width: 768px) {
-    main {
-      padding: 1rem;
-    }
-
-    .wave-box {
-      width: min(100%, 28rem);
-    }
-
-    .wave-text {
-      width: min(100%, 21rem);
-      padding: 2.2rem 2.4rem;
-      line-height: 1.55;
-    }
-  }
-
-  @media screen and (max-width: 480px) {
-    .wave-box {
-      width: min(100%, 22rem);
-    }
-
-    .wave-text {
-      width: min(100%, 18rem);
-      padding: 1.7rem 1.5rem;
-      font-size: 0.88rem;
-      line-height: 1.45;
-    }
-  }
-
-  #news-list {
-    margin: 1em;
-  }
-
-  #news-list h4 {
-    font-family: "CHI_SavannaG", sans-serif;
-    margin: 0;
-    border-bottom: 1px solid #000;
-  }
-
-  .news-line {
-    padding: 0.8em;
-    border-bottom: 1px solid #000;
-  }
-
-  .news-line p {
-    margin: 0;
-    font-size: 0.8rem;
-  }
-
-  .news-line h1 {
-    margin: 0.4em 0;
-    font-size: 1.2rem;
-  }
-
-  .news-line h1 a {
-    display: inline-block;
-    color: #000;
-    transition: 0.25s all;
-  }
-
-  .news-line h1 a:hover {
-    transform: scale(1.05);
-  }
-
-  #news-link {
-    display: inline-block;
-    margin: 0.5em;
-    color: #000;
-    transition: 0.25s all;
-  }
-
-  #news-link:hover {
-    transform: scale(1.05);
-  }
-
-  #twitter-heading {
-    font-family: "CHI_SavannaG", sans-serif;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
   }
 </style>

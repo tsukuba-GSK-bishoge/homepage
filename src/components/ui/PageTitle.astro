@@ -1,0 +1,57 @@
+---
+// ページ冒頭の大見出し。ヘッダーのロゴ「××× -Philia- ×××」と同じ書体で、「×××」はクロスステッチに見立てる。
+interface Props {
+  /** 英字の見出し (CHI_SavannaG で表示) */
+  en: string;
+  /** 日本語のサブタイトル (丸ゴシックで表示) */
+  ja?: string;
+  /** 見出しのタグ。ページ内に別の h1 がある場合などに変更する */
+  as?: "h1" | "h2";
+  /** 見出し要素の id (aria-labelledby から参照する場合など) */
+  id?: string;
+}
+
+const { en, ja, as: Tag = "h1", id }: Props = Astro.props;
+---
+
+<div class="page-title">
+  <Tag class="en" id={id}
+    ><span class="deco" aria-hidden="true">×××</span>{en}<span class="deco" aria-hidden="true">×××</span></Tag
+  >
+  {ja && <p class="ja">{ja}</p>}
+</div>
+
+<style>
+  .page-title {
+    margin-bottom: 3rem;
+    text-align: center;
+  }
+
+  .en {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: min(2.5rem, 6.5vw);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .deco {
+    color: var(--color-theme);
+    font-size: 0.75em;
+  }
+
+  .ja {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-round);
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+  }
+</style>

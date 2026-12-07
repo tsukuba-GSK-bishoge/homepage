@@ -1,9 +1,59 @@
+/*
+ * デザインの世界観: 「パッチワーク」 — ジーンズに縫い付けたポケットのような布
+ * - 色は少なく: クリーム色の地 + ココアの文字 + ピンク 2 色 (枠の色 --color-pink と、文字用の --color-pink-text)。
+ *   アプリコットはヘッダー・フッターのグラデーションの端にだけ使う
+ * - カードは「縫い付けた布のポケット」: 白い布 + 縁の少し内側を一周する縫い目
+ * - 本文の強調はココアの文字にピンクのマーカー。英字ラベル・日付・リンクは文字用ピンク
+ * - 柄・傾き・立体的な影は使わない (シンプルさを優先する)
+ * - 文字は丸ゴシック (Zen Maru Gothic)、英字のロゴ・ラベルは CHI_SavannaG
+ */
+
+@font-face {
+  font-family: "CHI_SavannaG";
+  src: url("/private-fonts/fonts/CHI_SavannaG-R.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
-  --content-width: min(100% - 2rem, 72rem);
-  --content-width-narrow: min(100% - 2rem, 56rem);
-  --page-gutter: clamp(1rem, 3vw, 2rem);
-  --section-gap: clamp(1.5rem, 4vw, 3rem);
-  --body-font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  /* 文字: 真っ黒ではなく、木のおもちゃのようなココアブラウン */
+  --color-text: #4a3433;
+  --color-text-muted: #85696a;
+  /* ピンクは枠のピンク (面・線・飾り・マーカー・ホバーの面) と、下の文字用ピンクの 2 色だけ。これ以上足さないこと。
+     theme / theme-light / theme-pale / border / stitch は用途ごとの別名で、値はすべて同じ */
+  --color-pink: #f6cadd;
+  --color-theme: var(--color-pink);
+  --color-theme-light: var(--color-pink);
+  --color-theme-pale: var(--color-pink);
+  /* 文字用のピンク (2 色目。枠のピンクは文字には淡すぎるため、同じ色相で読める濃さにしたもの)。
+     英字ラベル・日付・READ MORE・本文中のリンクに使う。地の色とのコントラスト比 4.5 以上 */
+  --color-pink-text: #b2527a;
+  --color-accent: var(--color-pink-text);
+  /* 地・カード */
+  --color-base: #fff9f3;
+  --color-card: #ffffff;
+  --color-border: var(--color-pink);
+  /* 縫い目 (破線) */
+  --color-stitch: var(--color-pink);
+
+  /* カードの布: 地の色 / 縁 / 縫い糸 */
+  /* 布の地は白 (淡いピンクだと文字が読みにくかったため) */
+  --patch-bg: #ffffff;
+  --patch-edge: var(--color-border);
+  --patch-thread: var(--color-stitch);
+
+  /* ヘッダー・フッター: ピンクからアプリコットへの淡いグラデーション */
+  --gradient-header: linear-gradient(to right, var(--color-pink), #ffdcca);
+  --gradient-footer: linear-gradient(to right, #ffdcca, var(--color-pink));
+
+  --font-base: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-display: "CHI_SavannaG", var(--font-base);
+  --font-round: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+
+  --content-width: 880px;
+  --radius-card: 1.75rem;
+  --stitch: 1.5px dashed var(--color-stitch);
 }
 
 *,
@@ -13,68 +63,91 @@
 }
 
 html {
-  width: 100%;
-  min-height: 100%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  overflow-x: hidden;
 }
 
 body {
+  /* フッターをコンテンツが少ないページでも画面下端に揃えるため */
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  width: 100%;
-  min-height: 100%;
-  font-family: "Noto Sans JP", sans-serif;
-  font-size: var(--body-font-size);
-  line-height: 1.7;
-  text-align: center;
-  color: #0f1419;
-  overflow-x: hidden;
-}
-
-img,
-picture,
-svg,
-video,
-canvas,
-iframe {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-main,
-section,
-article,
-header,
-footer {
-  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--color-base);
+  font-family: var(--font-base);
+  font-weight: 500;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 h1,
 h2,
-h3,
-h4,
-h5,
-h6,
-p,
-li,
-a {
-  overflow-wrap: anywhere;
+h3 {
+  /* 見出しの最終行に 1〜2 文字だけ残るのを防ぎ、日本語は文節の切れ目で改行する */
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 
-@font-face {
-  font-family: "JK Gothic";
-  src: url("/fonts/JKG-L_3.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
+p {
+  text-wrap: pretty;
 }
 
-@font-face {
-  font-family: "CHI_SavannaG";
-  src: url("/private-fonts/fonts/CHI_SavannaG-R.otf") format("opentype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
+strong,
+b {
+  font-weight: 700;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 縫い目入りの白いピル (X のアカウントリンクなど)。カード・選択中のタブと同じく縁の内側を一周する縫い目を入れる */
+.stitch-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.55em 1.5em;
+  background-color: #ffffff;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1.5px dashed var(--color-stitch);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-theme-pale);
+  }
+}
+
+::selection {
+  background-color: var(--color-theme-light);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-theme);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

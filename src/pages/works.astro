@@ -1,52 +1,35 @@
 ---
-import Header from "../components/Header.astro";
-import Layout from "../layouts/Layout.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import WorkThumbnail from "../components/WorkThumbnail.astro";
+import Accent from "../components/ui/Accent.astro";
 import { getCollection } from "astro:content";
+
 const works = await getCollection("works");
-import Footer from "../components/Footer.astro";
 ---
 
-<Layout>
-  <Header selected="WORKS" />
-  <main>
-    <h1>WORKS</h1>
-    <p>
-      <span>美少女ゲーム制作班で制作された作品たち</span>です。
-    </p>
+<PageLayout selected="WORKS" description="美少女ゲーム制作班「Philia」で制作したノベルゲーム作品を紹介します。">
+  <div class="lead">
+    <p><Accent>美少女ゲーム制作班で制作された作品たち</Accent>です。</p>
     <p>これが全てではなく、とりあえず載せられるものだけ載せています。</p>
-    <p><span>作品の個別ページ</span>も今後公開されるかもしれませんよ〜。</p>
+    <p><Accent>ブラウザで遊べる作品</Accent>もあるので、ぜひ遊んでみてください！</p>
+  </div>
 
-    <div>
-      {
-        works.map((work) => (
-          <WorkThumbnail
-            title={work.data.title}
-            description={work.data.description}
-            id={work.id}
-            keyVisualPath={"/src/assets/works/" + work.id + "/keyvisual.webp"}
-          />
-        ))
-      }
-    </div>
-  </main>
-  <Footer />
-</Layout>
+  <div class="works">
+    {works.map((work) => <WorkThumbnail work={work} />)}
+  </div>
+</PageLayout>
 
 <style>
-  h1 {
-    font-family: "CHI_SavannaG";
-  }
-  span {
-    color: #e761a4;
-  }
-  main {
-    color: #0f1419;
-    font-family: sans-serif;
-    text-align: left;
-    padding: 4rem;
-    @media screen and (max-width: 768px) {
-      padding: 1rem;
+  .lead {
+    margin-bottom: 3rem;
+
+    p {
+      margin: 0;
     }
+  }
+
+  .works {
+    display: grid;
+    gap: 2rem;
   }
 </style>

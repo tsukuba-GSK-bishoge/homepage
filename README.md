@@ -77,23 +77,94 @@ npm run format
 
 `master` ブランチへのマージ時に自動でデプロイされます。Docker イメージ（Node ビルダー → Nginx）をビルドして GHCR に push し、さくらインターネット VPS 上の [Portainer](https://www.portainer.io/) 経由で反映されます。
 
+## ディレクトリ構成
+
+```text
+src/
+├── assets/            # 画像 (ビルド時に最適化される)
+├── components/
+│   ├── ui/            # PageTitle / Section / Card / LinkButton / Accent などのデザイン部品
+│   └── ...            # Header / Footer / Tabbar / HamburgerMenu / WorkThumbnail
+├── contents/          # Markdown で書くコンテンツ (blog, works)
+├── data/
+│   ├── navigation.ts  # ナビゲーションのタブ定義 (Tabbar・HamburgerMenu・Footer で共有)
+│   └── site.ts        # サイト名・説明文・SNS アカウント・既定の OGP 画像などの定数
+├── layouts/
+│   ├── Layout.astro      # HTML の外枠。<head> (SEO・OGP・アイコン・構造化データ) を管理
+│   └── PageLayout.astro  # 通常ページ用。Header + ページタイトル + <main> + Footer
+├── pages/             # ファイルベースルーティング
+├── styles/
+│   ├── global.css     # 全ページ共通のスタイル・フォント・CSS 変数 (色・グラデーション・フォント・幅)
+│   └── markdown.css   # Markdown 本文 (ブログ・作品ページ) のスタイル
+└── utils/             # ブログ記事の並び替え、キービジュアルの読み込み、構造化データの生成
+scripts/
+├── optimize-images.mjs    # 大きすぎる画像の縮小 (npm run optimize:images)
+├── capture-page-ogp.mjs   # ページの OGP 用スクリーンショット (public/og/pages/) の撮影
+└── generate-og-image.mjs  # サイト共通の OGP 画像 (public/og-image.jpg) の生成
+```
+
+## デザインとスタイルのルール
+
+デザインの世界観は「パッチワーク」— ジーンズに縫い付けたポケットや、つぎはぎの布です。色は少なく、クリーム色の地・ココアの文字・ピンクは 2 色だけ — 枠・縫い目・マーカーの `--color-pink` と、英字ラベル・日付・リンクの文字用 `--color-pink-text` — を使います。引用や表の見出しなど広い面はピンクで塗らず、白地にピンクの線で表します (アプリコットはヘッダー・フッターのグラデーションの端のみ)。強調は濃い色の文字ではなく、ピンクのマーカーです。カード (`Card`) は白い布 + 縁の少し内側を一周する縫い目で「縫い付けた布」に見せています。ヘッダー・フッターは淡いグラデーションのまっすぐな帯です。ごちゃごちゃしないよう、新しい装飾 (柄・傾き・タグなど) はむやみに足さないでください。枠は均一な太さ (2px) にし、下側だけ濃い影を付けるなどの立体的な表現は使いません。
+
+文字は丸ゴシックの Zen Maru Gothic (Fontsource でセルフホスト。使う文字の分だけ読み込まれる)、英字のロゴ・見出しは CHI_SavannaG です。
+
+- **部品を使う**: 見出し・カード・ボタンは `src/components/ui/` の部品を使うと、他のページと見た目が揃います。
+
+  | 部品         | 用途                                                                           |
+  | ------------ | ------------------------------------------------------------------------------ |
+  | `PageTitle`  | 「××× ABOUT ×××」形式の大見出し (`PageLayout` が自動で表示)                    |
+  | `Section`    | 英字ラベル + 日本語見出し + 下線付きのセクション (`en` / `title`)              |
+  | `Card`       | 角丸・白地に縫い目のカード。`class` を渡すと padding などを上書きできる。      |
+  | `LinkButton` | 白地のピル型のボタン (見た目は 1 種類のみ)。外部リンクは自動で新しいタブで開く |
+  | `Accent`     | 本文中の強調 (ピンクのマーカー)                                                |
+
+- **本文は左揃え**: 長い文章を中央揃えにすると読みにくいため、中央揃えは見出し・ボタン・ヘッダー/フッターに限っています。本文中に `<br />` で改行位置を固定するのも避けてください (画面幅によって不自然な折り返しになります)。
+- **CSS 変数を使う**: 色・グラデーション・フォント・本文幅は `src/styles/global.css` の変数 (`--color-accent`, `--gradient-header`, `--font-display`, `--content-width` など) を使ってください。
+- スタイルは各 `.astro` ファイルの `<style>` (スコープ付き) に書きます。`<style is:global>` は他のページに影響しやすいので避けてください。Markdown から生成される要素にはスコープが効かないため、本文のスタイルは `src/styles/markdown.css` (`.markdown` クラス配下) にまとめています。
+- レスポンシブのブレークポイントは `768px` です (`max-width: 767.98px` がモバイル。これ未満でハンバーガーメニューに切り替わります)。
+- サイト内リンクは **末尾スラッシュ付き** (`/about/`) で書いてください (`astro.config.mjs` の `trailingSlash: "always"`)。スラッシュなしだと nginx でのリダイレクトが 1 回余分に発生します。
+
+## SEO・meta タグ
+
+`<head>` は `src/layouts/Layout.astro` でまとめて出力しています。ページごとに次の props を渡せます (`PageLayout` 経由でも同じ)。
+
+| props           | 内容                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `title`         | `<title>` と `og:title`。`PageLayout` では省略するとタブ名から「お問い合わせ \| サイト名」になる |
+| `description`   | meta description と `og:description`。**ページごとに固有の文 (120 文字程度まで)** を書く         |
+| `ogImage`       | シェア時の画像 (`src` / `width` / `height` / `alt`)。省略時はスクリーンショットか共通画像 (下記) |
+| `ogType`        | `website` (既定) / `article` (ブログ記事・作品ページ)                                            |
+| `publishedTime` | 記事の公開日 (`article:published_time`)                                                          |
+| `noindex`       | 検索エンジンに載せない (404 ページなど)                                                          |
+| `jsonLd`        | 構造化データ。`src/utils/structuredData.ts` のヘルパーで作る                                     |
+
+- **OGP 画像** (SNS でシェアされたときの画像、1200×630 の JPEG) は 3 種類あります。
+  - **作品ページ・ブログ記事**: ビルド時に自動生成されます (キービジュアルまたは日付 + タイトル入り、`src/utils/ogImage.ts`)。作品や記事を追加するだけで作られます。専用の画像を使いたい場合は `src/assets/{works|blog}/{slug}/ogp.{png|jpg|webp}` を置くと、そちらが優先されます (1200×630 に切り抜かれます)。
+  - **それ以外のページ (トップ・ABOUT など)**: ファーストビューのスクリーンショット (`public/og/pages/`) を使います。デザインや内容を変えたら `npm run build && npm run ogp:pages` で撮り直してコミットしてください (Chrome が必要。見つからない場合は環境変数 `CHROME_PATH` で指定)。
+  - **スクリーンショットがないページ・404**: サイト共通の `public/og-image.jpg`。ロゴを差し替えたら `node scripts/generate-og-image.mjs` で再生成してください。
+- サイト名・SNS アカウント・説明文などは `src/data/site.ts` で管理しています。`public/manifest.json` の `name` / `short_name` / `theme_color` も合わせて更新してください。
+
 ## コンテンツの更新
 
-### お知らせ（news）
+### ブログ（blog）
 
-`src/contents/news/{slug}.md` を作成します。`{slug}` はアルファベット・ハイフン区切り推奨。
+`src/contents/blog/{slug}.md` を作成します。`{slug}` はアルファベット・ハイフン区切り推奨。
 
 ```md
 ---
+title: ホームページを公開しました
+description: 一覧ページと検索結果・SNS に表示される概要文 (120 文字程度まで)
 date: 2025/04/27
-description: ホームページを公開しました
 ---
 
 本文をここにMarkdown形式で書きます。
 ```
 
-- URL: `https://bishojo.gsk-tsukuba.net/news/#{slug}`
-- 画像などのアセット: `src/assets/news/{slug}/` に置き、`![説明](../../assets/news/{slug}/fuga.png)` で参照できます。
+- `date` は `YYYY/MM/DD` 形式 (ゼロ埋め) で書いてください。新しい順に並びます。
+- URL: `https://bishojo.gsk-tsukuba.net/blog/{slug}/` (一覧は `/blog/`、トップページには最新 3 件が表示されます)
+- 画像などのアセット: `src/assets/blog/{slug}/` に置き、`![説明](../../assets/blog/{slug}/fuga.png)` で参照できます。
+- 旧 URL の転送: `/news/` → `/blog/`、`/contact/` → `/members/`、`/character/` → `/` (`astro.config.mjs` の `redirects`)。問い合わせ先は公式 X の DM のみで、キャラクターページは廃止しました (びしょげちゃんはトップのファーストビューにいます)。
 
 ### 作品（works）
 
@@ -103,13 +174,16 @@ description: ホームページを公開しました
 ---
 title: 作品タイトル
 description: 作品の説明
+# ブラウザで遊べる作品だけ (下記)。指定すると「ブラウザで遊ぶ」ボタンが表示される
+play: /works/{slug}/play/
 ---
 
 本文をここにMarkdown形式で書きます。
 ```
 
 - キービジュアル画像（必須）: `src/assets/works/{slug}/keyvisual.{webp|png|jpg|jpeg|gif}` に配置してください。
-- URL: `https://bishojo.gsk-tsukuba.net/works/{slug}`
+- 画像を追加したら `npm run optimize:images` を実行してください。長辺 2400px を超える画像を縮小・再圧縮します (サイトでは表示サイズに合わせて自動で最適化されますが、元画像が巨大だと記事内の画像で数 MB 配信されることがあります)。
+- URL: `https://bishojo.gsk-tsukuba.net/works/{slug}/`
 - 画像などのアセット: `src/assets/works/{slug}/` に置き、`![説明](../../assets/works/{slug}/fuga.png)` で参照できます。
 
 ### ブラウザでプレイ可能な作品の追加
@@ -126,6 +200,7 @@ git commit -m "feat: add playable build for {slug}"
 ```
 
 - URL: `https://bishojo.gsk-tsukuba.net/works/{slug}/play/`
+- 作品ページと作品一覧に「ブラウザで遊ぶ」ボタンが出るよう、`src/contents/works/{slug}.md` の frontmatter に `play: /works/{slug}/play/` を書いてください。
 - `npm run build && npm run preview` でローカルでもそのまま動作確認できます。 (一度、buildする必要があります。)
 
 > [!NOTE]
@@ -133,14 +208,30 @@ git commit -m "feat: add playable build for {slug}"
 
 ### その他のページ
 
-`src/pages/` 以下のファイルがそのまま URL に対応しています。
+`src/pages/` 以下のファイルがそのまま URL に対応しています。新しいページを作るときは `PageLayout` を使うと、ヘッダー・フッター・余白が他のページと揃います。
 
-| ファイル                    | URL          |
-| --------------------------- | ------------ |
-| `src/pages/index.astro`     | `/`          |
-| `src/pages/about.astro`     | `/about`     |
-| `src/pages/works.astro`     | `/works`     |
-| `src/pages/news.astro`      | `/news`      |
-| `src/pages/character.astro` | `/character` |
-| `src/pages/members.astro`   | `/members`   |
-| `src/pages/contact.astro`   | `/contact`   |
+```astro
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import Section from "../components/ui/Section.astro";
+---
+
+<PageLayout selected="ABOUT" description="このページの説明文">
+  <Section en="CONCEPT" title="見出し">
+    <p>本文</p>
+  </Section>
+</PageLayout>
+```
+
+- `selected`: ナビゲーションで選択状態にするタブ (`src/data/navigation.ts` の `text`)。どれにも該当しなければ `""`
+- `heading`: ページ冒頭の大見出し。省略時はタブ名 (例: ABOUT / 班について) から自動で作られる。`false` で非表示
+- ナビゲーションにタブを追加する場合は `src/data/navigation.ts` に追記してください。
+
+| ファイル                      | URL             |
+| ----------------------------- | --------------- |
+| `src/pages/index.astro`       | `/`             |
+| `src/pages/about.astro`       | `/about/`       |
+| `src/pages/works.astro`       | `/works/`       |
+| `src/pages/blog/index.astro`  | `/blog/`        |
+| `src/pages/blog/[slug].astro` | `/blog/{slug}/` |
+| `src/pages/members.astro`     | `/members/`     |

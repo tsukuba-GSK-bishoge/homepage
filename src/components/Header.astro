@@ -1,74 +1,87 @@
 ---
 import Tabbar from "./Tabbar.astro";
 import HamburgerMenu from "./HamburgerMenu.astro";
+import type { NavSelection } from "../data/navigation";
+
 interface Props {
-  selected: string;
+  selected: NavSelection;
 }
 
-const { selected }: Props = Astro.props;
+const { selected } = Astro.props;
+// トップページにはページ固有の見出しがないため、サイト名を h1 にする
+const TitleTag = selected === "HOME" ? "h1" : "p";
 ---
 
-<header>
-  <div id="top">
-    <h1><span>×××</span>　-Philia- <span>×××</span></h1>
-    <h4>筑波大学現代視覚文化研究会美少女ゲーム制作班「Philia」</h4>
+<header class="site-header">
+  <div class="brand">
+    <TitleTag class="site-title">
+      <a href="/"
+        ><span class="deco" aria-hidden="true">×××</span>-Philia-<span class="deco" aria-hidden="true">×××</span></a
+      >
+    </TitleTag>
+    <p class="subtitle">筑波大学現代視覚文化研究会美少女ゲーム制作班「Philia」</p>
   </div>
-  <section id="hamburger-menu-wrapper">
+  <div class="nav-mobile">
     <HamburgerMenu selected={selected} />
-  </section>
-  <section id="tabbar-wrapper">
+  </div>
+  <div class="nav-desktop">
     <Tabbar selected={selected} />
-  </section>
+  </div>
 </header>
 
 <style>
-  h4 {
-    font-family: sans-serif;
-    font-weight: 400;
-  }
-  span {
-    color: #ffffff;
-  }
-  :global(body) {
-    margin: 0;
-  }
-
-  header {
-    background-image: linear-gradient(to right, #ebceff, #ffdaf4, #fffee0);
-    font-family: "CHI_SavannaG";
-    width: 100%;
-    text-align: center;
+  .site-header {
     position: relative;
-    top: 0;
-    padding: clamp(1rem, 4vw, 2rem) var(--page-gutter);
-    box-sizing: border-box;
+    padding: 2rem 1rem 1.5rem;
+    width: 100%;
+    background-image: var(--gradient-header);
+    font-family: var(--font-display);
+    text-align: center;
   }
 
-  #top {
-    width: min(100%, 56rem);
-    margin: 0 auto;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(1.5rem, 2.5vw + 0.8rem, 2.75rem);
-    line-height: 1.2;
-  }
-
-  h4 {
+  .site-title {
     margin: 0.5rem 0 0;
-    font-size: clamp(0.9rem, 0.7rem + 0.6vw, 1.1rem);
-    line-height: 1.5;
+    /* 狭い画面でも 1 行に収まるようにする */
+    font-size: min(2rem, 7.5vw);
+    font-weight: bold;
+    white-space: nowrap;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6em;
+      color: inherit;
+      text-decoration: none;
+    }
   }
 
-  #tabbar-wrapper {
-    @media screen and (width < 768px) {
+  .deco {
+    color: #ffffff;
+    font-size: 0.8em;
+  }
+
+  /* タイトルとナビの間の白い区切り線 (フッターのコピーライトの上の線と揃える) */
+  .brand {
+    max-width: 1200px;
+    margin: 0 auto 1.25rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.8);
+  }
+
+  .subtitle {
+    margin: 0.75rem 0 1.25rem;
+    font-family: var(--font-round);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .nav-desktop {
+    @media screen and (max-width: 767.98px) {
       display: none;
     }
   }
 
-  #hamburger-menu-wrapper {
-    @media screen and (width >= 768px) {
+  .nav-mobile {
+    @media screen and (min-width: 768px) {
       display: none;
     }
   }

@@ -1,36 +1,37 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import Section from "../components/ui/Section.astro";
+import ContactCta from "../components/ContactCta.astro";
 import { Image } from "astro:assets";
 import shinkan from "../assets/gsk-shinkan2026.jpg";
 ---
 
-<Layout>
-  <Header selected="MEMBERS" />
-  <main>
-    <h1>MEMBERS</h1>
-    <h3>新歓スケジュール</h3>
+<PageLayout
+  selected="MEMBERS"
+  description="美少女ゲーム制作班のメンバー募集と新歓スケジュールのご案内です。新入生・上級生ともに入班を歓迎しています。">
+  <Section en="WELCOME" title="新歓スケジュール">
     <p>新歓期間は新歓イベントを行います。新入生やそうでない方もぜひお越しください！</p>
-    <p><Image src={shinkan} alt="新歓" width="700" /></p>
-    <h3>入班希望の方へ</h3>
-    <p>入班希望の方は美少女ゲーム制作班公式X(旧Twitter)のＤＭかこちらのメールアドレスまでご連絡ください！</p>
-    <a href="https://x.com/tsukuba_bishojo">公式X(旧Twitter)はこちら</a>
-  </main>
-  <Footer />
-</Layout>
+    <Image
+      src={shinkan}
+      alt="新歓スケジュール"
+      class="schedule"
+      widths={[420, 840, 1260]}
+      sizes="(max-width: 767.98px) 100vw, 880px"
+    />
+  </Section>
+
+  <Section en="JOIN US" title="入班希望の方へ">
+    <ContactCta message="入班希望・ご質問は、公式X(旧Twitter)のDMまでお気軽にどうぞ！" />
+  </Section>
+</PageLayout>
 
 <style>
-  h1 {
-    font-family: "CHI_SavannaG";
-  }
-  main {
-    color: #0f1419;
-    text-align: left;
-    font-family: sans-serif;
-    padding: 4rem;
-    @media screen and (max-width: 768px) {
-      padding: 1rem;
-    }
+  /* 予定表は枠で囲まず、角を丸めた画像だけを置く */
+  .schedule {
+    display: block;
+    margin-top: 1.5rem;
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
   }
 </style>

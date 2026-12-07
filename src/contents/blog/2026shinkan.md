@@ -1,6 +1,7 @@
 ---
+title: 2026年度 新歓のお知らせ
+description: 2026年度の新歓のお知らせです。美少女ゲーム制作班は毎週木曜日に活動しています。後半は部員による美少女ゲームの思い出語りです。
 date: 2026/04/06
-description: 2026年新歓のお知らせ
 ---
 
 # 新歓のお知らせ
@@ -11,32 +12,13 @@ description: 2026年新歓のお知らせ
 
 ![予定表](../../assets/gsk-shinkan2026.jpg)
 
-(https://x.com/gsk_shinkan/status/2038848823603425384?s=20)
+([げんしけん新歓のポスト](https://x.com/gsk_shinkan/status/2038848823603425384))
 
 美少女ゲーム制作班の新歓用のtwitterも確認してね!!!
 
 [twitter](https://x.com/gsk_bishojo)
 
-<br>
-
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
+---
 
 ということで現時点ではこれぐらいしか決まっていないのでここからは自分の美少女ゲームの思い出でも喋ろうと思います。
 

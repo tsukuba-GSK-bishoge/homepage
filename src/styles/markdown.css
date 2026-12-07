@@ -1,0 +1,151 @@
+/*
+ * Markdown (Content Collections) を描画した要素に当てるスタイル。
+ * <Content /> が出力する要素には Astro のスコープ属性が付かないため、
+ * 親要素に .markdown を付けてグローバルに適用する。
+ */
+.markdown {
+  line-height: 1.9;
+  text-align: left;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 1.25em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 2em 0 0.75em;
+    font-family: var(--font-round);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    padding-left: 0.75em;
+    border-left: 6px solid var(--color-theme);
+    border-radius: 3px;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 1rem;
+  }
+
+  a {
+    color: var(--color-pink-text);
+    text-decoration-color: var(--color-theme);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  img {
+    display: block;
+    margin: 1.5em auto;
+    width: auto;
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 0.75rem;
+  }
+
+  blockquote {
+    margin: 1.5em 0;
+    padding: 1em 1.25em;
+    /* 面をピンクで塗りつぶすと強すぎるため、白地にピンクの線だけで引用を示す */
+    border: 2px solid var(--color-border);
+    border-left-width: 6px;
+    border-radius: 0.75em;
+    background-color: #ffffff;
+    color: var(--color-text-muted);
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0 0 1.25em;
+    padding-left: 1.5em;
+  }
+
+  /* インラインコード: 本文の強調 (Accent) と同じく、下半分にピンクのマーカーを引く */
+  code {
+    padding: 0 0.15em;
+    background: linear-gradient(transparent 55%, var(--color-theme-light) 55%);
+    font-size: 0.9em;
+  }
+
+  .astro-code {
+    margin: 1.5em 0;
+    padding: 1em 1.25em;
+    border: 2px solid var(--color-border);
+    border-radius: 0.75em;
+    line-height: 1.6;
+    overflow-x: auto;
+
+    code {
+      padding: 0;
+      background: none;
+    }
+  }
+
+  /* 表: 面は塗らず、白地にピンクの線だけ。見出し行は文字用ピンクの太字 + 太めの下線 */
+  table {
+    display: block;
+    margin: 1.5em auto;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-spacing: 0;
+    border-collapse: separate;
+    background-color: #ffffff;
+    border: 2px solid var(--color-border);
+    border-radius: 0.75em;
+
+    th,
+    td {
+      padding: 0.6em 1.1em;
+    }
+
+    th {
+      color: var(--color-pink-text);
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    tbody tr + tr td {
+      border-top: 1px dashed var(--color-border);
+    }
+  }
+
+  hr {
+    margin: 2.5em auto;
+    width: 80%;
+    height: 0;
+    padding: 0;
+    border: 0;
+    border-top: 6px dotted var(--color-pink);
+  }
+}

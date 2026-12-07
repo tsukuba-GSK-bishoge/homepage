@@ -1,0 +1,13 @@
+---
+// 前後に空白が出力されないよう、<style> を先に書き、要素はファイル末尾に置いている
+---
+
+<style>
+  /* 強調: 文字色は変えず、淡いローズのマーカーを下半分に引く */
+  .accent {
+    background: linear-gradient(transparent 55%, var(--color-theme-light) 55%);
+    font-weight: 700;
+  }
+</style>
+
+<span class="accent"><slot /></span>

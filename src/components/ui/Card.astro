@@ -1,0 +1,53 @@
+---
+/**
+ * 縫い付けた布のようなカード。角を大きく丸め、縁の内側に一周する縫い目 (破線) を入れる。
+ * ページ側で class を渡して padding や背景を上書きできるよう、既定のスタイルは :where() で詳細度を下げている。
+ */
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+  as?: "div" | "article" | "section" | "li";
+}
+
+const { as: Tag = "div", class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={["card", className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  /*
+   * 縫い付けた布のポケット (色は global.css の --patch-*)。
+   * ページ側で class を渡して上書きできるよう、既定のスタイルは :where() で詳細度を下げている
+   */
+  :where(.card) {
+    position: relative;
+    padding: 2rem 2.25rem;
+    background-color: var(--patch-bg);
+    border: 2px solid var(--patch-edge);
+    border-radius: var(--radius-card);
+
+    @media screen and (max-width: 767.98px) {
+      padding: 1.6rem 1.35rem 1.5rem;
+    }
+
+    /* 縫い目: 枠の少し内側をぐるりと一周 (クリックなどの邪魔をしないよう pointer-events: none) */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1.5px dashed var(--patch-thread);
+      border-radius: calc(var(--radius-card) - 7px);
+      pointer-events: none;
+    }
+
+    > :global(:first-child) {
+      margin-top: 0;
+    }
+
+    > :global(:last-child) {
+      margin-bottom: 0;
+    }
+  }
+</style>

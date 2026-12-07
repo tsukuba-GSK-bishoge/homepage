@@ -1,0 +1,79 @@
+---
+/**
+ * 見出し付きのセクション。小さな英字ラベル + 日本語見出し + 短い下線。
+ */
+interface Props {
+  /** 見出し上のタグに表示する英字ラベル */
+  en?: string;
+  /** 日本語の見出し。省略時は見出しを表示しない */
+  title?: string;
+  id?: string;
+}
+
+const { en, title, id } = Astro.props;
+const headingId = id ? `${id}-heading` : undefined;
+---
+
+<section class="section" id={id} aria-labelledby={title ? headingId : undefined}>
+  {
+    title && (
+      <header class="heading">
+        {en && (
+          <p class="en" aria-hidden="true">
+            {en}
+          </p>
+        )}
+        <h2 class="title" id={headingId}>
+          {title}
+        </h2>
+      </header>
+    )
+  }
+  <slot />
+</section>
+
+<style>
+  .section {
+    margin-block: 5rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .heading {
+    margin-bottom: 2.25rem;
+    text-align: center;
+
+    &::after {
+      content: "";
+      display: block;
+      margin: 0.9rem auto 0;
+      width: 2.5rem;
+      height: 4px;
+      border-radius: 4px;
+      background-color: var(--color-theme);
+    }
+  }
+
+  .en {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 0.3em;
+    color: var(--color-accent);
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-round);
+    font-size: min(1.65rem, 6vw);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+</style>
