@@ -2,7 +2,7 @@ FROM node:latest AS builder
 WORKDIR /build
 COPY . /build
 RUN \
-	npm install && \
+	npm ci && \
 	npm run build
 
 FROM nginx:latest
