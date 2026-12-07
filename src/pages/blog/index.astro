@@ -10,24 +10,22 @@ const posts = await getSortedPosts();
   selected="BLOG"
   description="筑波大学現代視覚文化研究会 美少女ゲーム制作班「Philia」のブログです。班の活動やイベント、制作の裏側などを発信しています。">
   <ul class="posts">
-    {
-      posts.map((post) => (
-        <li>
-          <Card as="article" class="post action-surface">
-            <a href={postUrl(post.id)} class="post-link">
-              <time class="date" datetime={toIsoDate(post.data.date)}>
-                {post.data.date}
-              </time>
-              <h2 class="title">{post.data.title}</h2>
-              <p class="description">{post.data.description}</p>
-              <span class="more" aria-hidden="true">
-                READ MORE ›
-              </span>
-            </a>
-          </Card>
-        </li>
-      ))
-    }
+    {posts.map((post) => (
+      <li>
+        <Card as="article" class="post action-surface">
+          <a href={postUrl(post.id)} class="post-link">
+            <time class="date" datetime={toIsoDate(post.data.date)}>
+              {post.data.date}
+            </time>
+            <h2 class="title">{post.data.title}</h2>
+            <p class="description">{post.data.description}</p>
+            <span class="more" aria-hidden="true">
+              READ MORE ›
+            </span>
+          </a>
+        </Card>
+      </li>
+    ))}
   </ul>
 </PageLayout>
 

@@ -9,13 +9,19 @@ const works = await getCollection("works");
 
 <PageLayout selected="WORKS" description="美少女ゲーム制作班「Philia」で制作したノベルゲーム作品を紹介します。">
   <div class="lead">
-    <p><Accent>美少女ゲーム制作班で制作された作品たち</Accent>です。</p>
+    <p>
+      <Accent>美少女ゲーム制作班で制作された作品たち</Accent>です。
+    </p>
     <p>これが全てではなく、とりあえず載せられるものだけ載せています。</p>
-    <p><Accent>ブラウザで遊べる作品</Accent>もあるので、ぜひ遊んでみてください！</p>
+    <p>
+      <Accent>ブラウザで遊べる作品</Accent>もあるので、ぜひ遊んでみてください！
+    </p>
   </div>
 
   <div class="works">
-    {works.map((work) => <WorkThumbnail work={work} />)}
+    {works.map((work) => (
+      <WorkThumbnail work={work} />
+    ))}
   </div>
 </PageLayout>
 

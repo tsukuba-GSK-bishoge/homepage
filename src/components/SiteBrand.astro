@@ -11,10 +11,18 @@ const { as: TitleTag = "p" }: Props = Astro.props;
 <div class="site-brand">
   <TitleTag class="site-title">
     <a class="brand-link" href="/">
-      <span class="deco" aria-hidden="true">×××</span>-{BRAND_NAME}-<span class="deco" aria-hidden="true">×××</span>
+      <span class="deco" aria-hidden="true">
+        ×××
+      </span>
+      -{BRAND_NAME}-
+      <span class="deco" aria-hidden="true">
+        ×××
+      </span>
     </a>
   </TitleTag>
-  <p class="subtitle">{SITE_TITLE}「{BRAND_NAME}」</p>
+  <p class="subtitle">
+    {SITE_TITLE}「{BRAND_NAME}」
+  </p>
 </div>
 
 <style>

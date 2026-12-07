@@ -37,7 +37,9 @@ const ogImage = ogImageFor("blog", post.id, post.data.title);
   })}>
   <Card as="article" class="post">
     <header class="header">
-      <time class="date" datetime={publishedTime}>{post.data.date}</time>
+      <time class="date" datetime={publishedTime}>
+        {post.data.date}
+      </time>
       <h1 class="title">{post.data.title}</h1>
     </header>
     <div class="markdown">
