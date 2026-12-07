@@ -36,13 +36,11 @@ const description =
   <Card as="article" class="work">
     <header class="header">
       <h1 class="title">{work.data.title}</h1>
-      {
-        work.data.play && (
-          <p class="play">
-            <LinkButton href={work.data.play}>ブラウザで遊ぶ</LinkButton>
-          </p>
-        )
-      }
+      {work.data.play && (
+        <p class="play">
+          <LinkButton href={work.data.play}>ブラウザで遊ぶ</LinkButton>
+        </p>
+      )}
     </header>
     <div class="markdown">
       <Content />

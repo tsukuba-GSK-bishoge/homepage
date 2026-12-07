@@ -23,9 +23,12 @@ const works = (await getCollection("works")).sort(
 <PageLayout selected="HOME" jsonLd={websiteGraph(Astro.site!)}>
   <section class="hero" aria-labelledby="hero-heading">
     <div class="hero-text">
-      <p class="hero-en" aria-hidden="true">NOVEL GAME BRAND</p>
+      <p class="hero-en" aria-hidden="true">
+        NOVEL GAME BRAND
+      </p>
       <h2 class="hero-title" id="hero-heading">
-        <span>ノベルゲームブランド</span><span>「Philia」</span>
+        <span>ノベルゲームブランド</span>
+        <span>「Philia」</span>
       </h2>
       <p class="hero-lead">
         筑波大学文化系サークル連合会所属、現代視覚文化研究会 美少女ゲーム制作班のノベルゲームブランドです。
@@ -59,16 +62,16 @@ const works = (await getCollection("works")).sort(
       <Card as="article" class="about-item">
         <h3>何をしている？</h3>
         <p>
-          主に<Accent>ノベルゲーム（美少女ゲーム/PCゲーム）</Accent>の制作を行い、毎年夏/冬に開催される<Accent
-            >コミックマーケット</Accent
-          >や<Accent>コミティア</Accent>などの同人誌即売会で作品を頒布することを目標としています。
+          主に<Accent>ノベルゲーム（美少女ゲーム/PCゲーム）</Accent>の制作を行い、毎年夏/冬に開催される
+          <Accent>コミックマーケット</Accent>や<Accent>コミティア</Accent>
+          などの同人誌即売会で作品を頒布することを目標としています。
         </p>
       </Card>
       <Card as="article" class="about-item">
         <h3>いつ・どこで？</h3>
         <p>
-          <Accent>毎週木曜日</Accent>に、筑波大学内の文化系サークル館にある<Accent>BOX</Accent
-          >でミーティングを行っています（2025年4月現在）。
+          <Accent>毎週木曜日</Accent>に、筑波大学内の文化系サークル館にある<Accent>BOX</Accent>
+          でミーティングを行っています（2025年4月現在）。
         </p>
       </Card>
       <Card as="article" class="about-item">
@@ -80,7 +83,9 @@ const works = (await getCollection("works")).sort(
       </Card>
       <Card as="article" class="about-item">
         <h3>どんな役職がある？</h3>
-        <p>主な役職は<Accent>シナリオ、原画、スクリプト、制作進行、広報</Accent>などがあります。</p>
+        <p>
+          主な役職は<Accent>シナリオ、原画、スクリプト、制作進行、広報</Accent>などがあります。
+        </p>
       </Card>
     </div>
     <p class="welcome">
@@ -95,22 +100,20 @@ const works = (await getCollection("works")).sort(
   <section class="block" aria-labelledby="works-heading">
     <PageTitle en="WORKS" ja="作品紹介" as="h2" id="works-heading" />
     <ul class="work-grid">
-      {
-        works.map((work) => (
-          <li>
-            <a class="work-item action-surface" href={`/works/${work.id}/`}>
-              <Image
-                src={loadKeyVisual(work.id)}
-                alt=""
-                class="work-image"
-                widths={[240, 480]}
-                sizes="(max-width: 767.98px) 45vw, 170px"
-              />
-              <span class="work-title">{work.data.title}</span>
-            </a>
-          </li>
-        ))
-      }
+      {works.map((work) => (
+        <li>
+          <a class="work-item action-surface" href={`/works/${work.id}/`}>
+            <Image
+              src={loadKeyVisual(work.id)}
+              alt=""
+              class="work-image"
+              widths={[240, 480]}
+              sizes="(max-width: 767.98px) 45vw, 170px"
+            />
+            <span class="work-title">{work.data.title}</span>
+          </a>
+        </li>
+      ))}
     </ul>
     <div class="actions">
       <LinkButton href="/works/">作品をもっと見る</LinkButton>
@@ -120,21 +123,19 @@ const works = (await getCollection("works")).sort(
   <section class="block" aria-labelledby="blog-heading">
     <PageTitle en="BLOG" ja="ブログ" as="h2" id="blog-heading" />
     <ul class="post-list">
-      {
-        posts.map((post) => (
-          <Card as="li" class="post-item action-surface">
-            <a href={postUrl(post.id)}>
-              <time class="post-date" datetime={toIsoDate(post.data.date)}>
-                {post.data.date}
-              </time>
-              <span class="post-title">{post.data.title}</span>
-              <span class="post-arrow" aria-hidden="true">
-                ›
-              </span>
-            </a>
-          </Card>
-        ))
-      }
+      {posts.map((post) => (
+        <Card as="li" class="post-item action-surface">
+          <a href={postUrl(post.id)}>
+            <time class="post-date" datetime={toIsoDate(post.data.date)}>
+              {post.data.date}
+            </time>
+            <span class="post-title">{post.data.title}</span>
+            <span class="post-arrow" aria-hidden="true">
+              ›
+            </span>
+          </a>
+        </Card>
+      ))}
     </ul>
     <div class="actions">
       <LinkButton href="/blog/">ブログをもっと見る</LinkButton>

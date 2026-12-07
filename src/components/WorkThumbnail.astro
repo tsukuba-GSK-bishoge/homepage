@@ -22,7 +22,9 @@ const url = `/works/${work.id}/`;
     sizes="(max-width: 767.98px) 90vw, 320px"
   />
   <div class="text">
-    <h2 class="title"><a href={url}>{work.data.title}</a></h2>
+    <h2 class="title">
+      <a href={url}>{work.data.title}</a>
+    </h2>
     <p class="description">{work.data.description}</p>
     <div class="actions">
       <LinkButton href={url}>くわしく見る</LinkButton>

@@ -10,9 +10,15 @@ const { en, ja, as: Tag = "h1", id }: Props = Astro.props;
 ---
 
 <div class="page-title">
-  <Tag class="en" id={id}
-    ><span class="deco" aria-hidden="true">×××</span>{en}<span class="deco" aria-hidden="true">×××</span></Tag
-  >
+  <Tag class="en" id={id}>
+    <span class="deco" aria-hidden="true">
+      ×××
+    </span>
+    {en}
+    <span class="deco" aria-hidden="true">
+      ×××
+    </span>
+  </Tag>
   {ja && <p class="ja">{ja}</p>}
 </div>
 

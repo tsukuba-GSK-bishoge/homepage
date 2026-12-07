@@ -10,20 +10,18 @@ const headingId = id ? `${id}-heading` : undefined;
 ---
 
 <section class="section" id={id} aria-labelledby={title ? headingId : undefined}>
-  {
-    title && (
-      <header class="heading">
-        {en && (
-          <p class="en" aria-hidden="true">
-            {en}
-          </p>
-        )}
-        <h2 class="title" id={headingId}>
-          {title}
-        </h2>
-      </header>
-    )
-  }
+  {title && (
+    <header class="heading">
+      {en && (
+        <p class="en" aria-hidden="true">
+          {en}
+        </p>
+      )}
+      <h2 class="title" id={headingId}>
+        {title}
+      </h2>
+    </header>
+  )}
   <slot />
 </section>
 

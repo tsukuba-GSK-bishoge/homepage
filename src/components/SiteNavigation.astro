@@ -18,17 +18,15 @@ const { selected } = Astro.props;
   </button>
   <div class="list" id="site-nav-list">
     <div class="list-inner">
-      {
-        NAV_TABS.map((tab) => (
-          <a
-            href={tab.url}
-            class:list={["tab", { selected: selected === tab.text }]}
-            aria-current={selected === tab.text ? "page" : undefined}>
-            <span class="en-text">{tab.text}</span>
-            <span class="ja-text">{tab.jaText}</span>
-          </a>
-        ))
-      }
+      {NAV_TABS.map((tab) => (
+        <a
+          href={tab.url}
+          class:list={["tab", { selected: selected === tab.text }]}
+          aria-current={selected === tab.text ? "page" : undefined}>
+          <span class="en-text">{tab.text}</span>
+          <span class="ja-text">{tab.jaText}</span>
+        </a>
+      ))}
     </div>
   </div>
 </nav>
