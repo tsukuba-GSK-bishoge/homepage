@@ -99,7 +99,7 @@ src/
 └── utils/             # ブログ記事の並び替え、キービジュアルの読み込み、構造化データの生成
 scripts/
 ├── optimize-images.mjs    # 大きすぎる画像の縮小 (npm run optimize:images)
-├── capture-page-ogp.mjs   # ページの OGP 用スクリーンショット (public/og/pages/) の撮影
+├── capture-page-ogp.mjs   # トップページの OGP 用スクリーンショット (public/og/home.jpg) の撮影
 └── generate-og-image.mjs  # サイト共通の OGP 画像 (public/og-image.jpg) の生成
 ```
 
@@ -141,7 +141,7 @@ scripts/
 
 - **OGP 画像** (SNS でシェアされたときの画像、1200×630 の JPEG) は 3 種類あります。
   - **作品ページ・ブログ記事**: ビルド時に自動生成されます (キービジュアルまたは日付 + タイトル入り、`src/utils/ogImage.ts`)。作品や記事を追加するだけで作られます。専用の画像を使いたい場合は `src/assets/{works|blog}/{slug}/ogp.{png|jpg|webp}` を置くと、そちらが優先されます (1200×630 に切り抜かれます)。
-  - **それ以外のページ (トップ・ABOUT など)**: ファーストビューのスクリーンショット (`public/og/pages/`) を使います。デザインや内容を変えたら `npm run build && npm run ogp:pages` で撮り直してコミットしてください (Chrome が必要。見つからない場合は環境変数 `CHROME_PATH` で指定)。
+  - **それ以外のページ (トップ・ABOUT など)**: すべて共通で、トップページのファーストビューのスクリーンショット (`public/og/home.jpg`) を使います。トップページのデザインや内容を変えたら `npm run build && npm run ogp:pages` で撮り直してコミットしてください (Chrome が必要。見つからない場合は環境変数 `CHROME_PATH` で指定)。
   - **スクリーンショットがないページ・404**: サイト共通の `public/og-image.jpg`。ロゴを差し替えたら `node scripts/generate-og-image.mjs` で再生成してください。
 - サイト名・SNS アカウント・説明文などは `src/data/site.ts` で管理しています。`public/manifest.json` の `name` / `short_name` / `theme_color` も合わせて更新してください。
 

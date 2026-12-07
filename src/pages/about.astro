@@ -7,6 +7,10 @@ import ContactCta from "../components/ContactCta.astro";
 import { Image } from "astro:assets";
 import bishogechan from "../assets/bishogechan.webp";
 
+/** びしょげちゃんのファンアート用ハッシュタグ (X で検索できるようにリンクする) */
+const FA_TAG = "びしょげちゃんの美画像";
+const FA_TAG_URL = `https://x.com/hashtag/${encodeURIComponent(FA_TAG)}`;
+
 const steps = [
   { label: "企画書", text: "を班長に提出" },
   { label: "企画会議", text: "に出席" },
@@ -120,7 +124,33 @@ const steps = [
       <div>
         <p class="character-en" aria-hidden="true">BISHOGE-CHAN</p>
         <h3 class="character-name">びしょげちゃん</h3>
-        <p class="character-text">美少女ゲーム制作班「Philia」の公式イメージキャラクターです。</p>
+        <dl class="profile">
+          <div>
+            <dt>本名</dt>
+            <dd>水瀬ハル</dd>
+          </div>
+          <div>
+            <dt>会員名義・あだ名</dt>
+            <dd>びしょげちゃん</dd>
+          </div>
+          <div>
+            <dt>学年</dt>
+            <dd>大学2年生</dd>
+          </div>
+          <div>
+            <dt>班での担当</dt>
+            <dd>広報</dd>
+          </div>
+          <div>
+            <dt>ファンアートタグ</dt>
+            <dd>
+              <a href={FA_TAG_URL} target="_blank" rel="noopener noreferrer">#{FA_TAG}</a>
+            </dd>
+          </div>
+        </dl>
+        <p class="character-text">
+          美少女ゲーム制作班の公式イメージキャラクター。美少女ゲーム好きがこうじて学生服のコスプレをしている。好きなゲームは多種多様。特殊性癖もばっちこい。その雑食ぶりから、美少女ゲーム制作班のあらゆる作品を嬉々として紹介できる。班内では広報担当として、作品の魅力を伝えることに邁進している。
+        </p>
       </div>
     </Card>
   </Section>
@@ -144,6 +174,7 @@ const steps = [
       justify-items: center;
       gap: 1.25rem;
       padding: 1.75rem 1.25rem;
+      text-align: center;
     }
   }
 
@@ -172,8 +203,41 @@ const steps = [
     font-weight: 700;
   }
 
+  /* プロフィール: 本名・呼び名・学年・担当・ファンアートタグを横に並べる小さな表 */
+  .profile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 0 0 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--patch-edge);
+
+    @media screen and (max-width: 767.98px) {
+      justify-content: center;
+    }
+
+    dt {
+      color: var(--color-accent);
+      font-size: 0.75rem;
+    }
+
+    dd {
+      margin: 0;
+      font-family: var(--font-round);
+      font-weight: 700;
+
+      a {
+        color: var(--color-pink-text);
+        text-decoration-color: var(--color-border);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.25em;
+      }
+    }
+  }
+
   .character-text {
     margin: 0;
+    text-align: left;
   }
 
   .lead {
