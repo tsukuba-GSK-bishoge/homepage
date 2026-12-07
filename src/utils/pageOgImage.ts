@@ -1,5 +1,11 @@
-// 作品ページ・ブログ記事以外のすべてのページで共通に使う OGP 画像 (トップページのファーストビューのスクリーンショット)。
-// scripts/capture-page-ogp.mjs (撮影) と Layout.astro (参照) の両方から使うため、他のモジュールに依存させない。
+export const PAGE_OG_IMAGES: Readonly<Record<string, string>> = {
+  "/": "og/home.jpg",
+  "/about/": "og/about.jpg",
+  "/blog/": "og/blog.jpg",
+  "/members/": "og/members.jpg",
+  "/works/": "og/works.jpg",
+  "/404/": "og/404.jpg",
+};
 
-/** 保存先 (public/ からの相対パス) */
-export const PAGE_OG_IMAGE = "og/home.jpg";
+export const PAGE_OG_WIDTH = 1200;
+export const PAGE_OG_HEIGHT = 630;

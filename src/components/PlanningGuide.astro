@@ -1,0 +1,252 @@
+---
+import Section from "./ui/Section.astro";
+import Card from "./ui/Card.astro";
+import Accent from "./ui/Accent.astro";
+---
+
+<Section en="PLANNING" title="企画の進め方" id="planning">
+  <Card class="guide">
+    <p class="intro">
+      ゲームの企画を立て、発表会で制作メンバーを募ります。コミケでパッケージ版を頒布する場合は、次の流れが目安です。
+    </p>
+
+    <ol class="timeline" role="list">
+      <li class="period">
+        <div class="period-content">
+          <h3>企画準備</h3>
+          <p>
+            構想が曖昧な段階でも制作は始められますが、「卒業までにゲームを10本作りたい」など本数を優先する場合を除き、シナリオが半分ほど書けた段階で企画を立てるのが目安です。
+          </p>
+          <p>
+            発表会までに企画を練り、作りたい作品、準備の進み具合、協力してほしい作業や役職を企画書にまとめます。企画書を班長に提出し、企画会議に出席します。
+          </p>
+        </div>
+      </li>
+
+      <li class="milestone">
+        <h3>企画発表会</h3>
+        <dl class="dates">
+          <div><dt>春学期：</dt><dd>4〜5月</dd></div>
+          <div><dt>秋学期：</dt><dd>10月</dd></div>
+        </dl>
+        <p>作品を紹介して、一緒に作るメンバーを募ります。参加する側は、発表後に希望する作品と役職を伝えます。</p>
+      </li>
+
+      <li class="period">
+        <div class="period-content">
+          <h3>制作期間</h3>
+          <div class="tasks">
+            <div>
+              <h4><Accent>頒布計画</Accent></h4>
+              <p>
+                夏コミ・冬コミでのパッケージ頒布、BOOTHでのダウンロード配布、HOIでの配布などを候補に、<strong
+                  >頒布・配布の時期と形式</strong
+                >を決めます。
+              </p>
+              <p>パッケージ版は、搬入日から逆算して<strong>ゲームの完成日と印刷の入稿日</strong>を決めます。</p>
+            </div>
+            <div>
+              <h4><Accent>ゲーム制作</Accent></h4>
+              <p>シナリオとイラストの制作を進め、スクリプトでゲームに組み込みます。</p>
+              <p>
+                タイトル画面・背景・BGM・効果音・実行ファイルのアイコンなど、<strong>必要な素材と担当</strong
+                >を早めに決めます。スクリプト担当が実装に必要な素材を把握できるよう、一覧にして共有します。
+              </p>
+              <p>パッケージ版では、インストーラーとジャケット素材も用意します。</p>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="milestone">
+        <h3>ゲーム完成の目安</h3>
+        <dl class="dates">
+          <div><dt>夏コミの場合：</dt><dd>7月28日ごろ</dd></div>
+          <div><dt>冬コミの場合：</dt><dd>12月10日ごろ</dd></div>
+        </dl>
+      </li>
+
+      <li class="period">
+        <div class="period-content">
+          <h3>印刷・組み立て</h3>
+          <p>
+            インストーラーが完成したら、CDの盤面印刷とジャケット印刷を業者に発注します。外注するのはこの2点が目安で、それぞれ印刷に約1週間を見込みます。発注先は自分たちで選べます。
+          </p>
+          <ul aria-label="発注先の例">
+            <li><a href="https://www.trap-d.biz/copy/dvd-copy/dvd-copy/">ORIGINのDVDコピー・盤面印刷</a></li>
+            <li>
+              <a href="https://www.prinpa.net/products/detail/183">プリンパのDVDジャケット印刷（アマレーサイズ）</a>
+            </li>
+          </ul>
+          <p>
+            手作業で用意する方法もありますが、直前に作業が集中しやすいため、予備の手段として考えておきます。業者に頼まないと決まった段階で班長に連絡します。
+          </p>
+          <p>CDとジャケットが届いたらトールケースに組み立てます。組み立ては2人で約1時間が目安です。</p>
+        </div>
+      </li>
+
+      <li class="milestone">
+        <h3>パッケージ完成の目安</h3>
+        <p class="date">開催の約2週間前</p>
+      </li>
+
+      <li class="milestone">
+        <h3>宅配搬入の締切の目安</h3>
+        <dl class="dates">
+          <div><dt>夏コミの場合：</dt><dd>8月10日ごろ</dd></div>
+          <div><dt>冬コミの場合：</dt><dd>12月25日ごろ</dd></div>
+        </dl>
+        <p>50部程度なら手搬入もできます。複数ラインの合計が150部ほどになる場合は、宅配搬入がおすすめです。</p>
+      </li>
+    </ol>
+
+    <p class="note">参加する回の搬入案内と印刷の納期に合わせて、制作日程を調整してください。</p>
+  </Card>
+</Section>
+
+<style>
+  .guide {
+    --rail-width: 1rem;
+    padding: clamp(1.15rem, 4vw, 2.25rem);
+    line-height: 1.65;
+  }
+
+  .intro {
+    margin: 0 0 1.35rem;
+  }
+
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 1.05rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0.75rem auto 0.75rem calc(var(--rail-width) / 2);
+      width: 1px;
+      background-color: var(--color-pink);
+    }
+
+    > li {
+      position: relative;
+      padding-inline-start: calc(var(--rail-width) + clamp(0.6rem, 2vw, 1.15rem));
+    }
+  }
+
+  .period::before,
+  .milestone::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--rail-width) / 2);
+  }
+
+  .period::before {
+    inset-block: 0.4rem;
+    width: 0.4rem;
+    border-radius: 999px;
+    background-color: var(--color-pink);
+    transform: translateX(-50%);
+  }
+
+  .period-content {
+    padding: 0.85rem clamp(0.75rem, 2vw, 1.25rem);
+    border: 1px solid var(--color-pink);
+    border-radius: 0.75rem;
+    background-color: var(--color-base);
+  }
+
+  .milestone::before {
+    top: 0.45rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: var(--color-accent);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .timeline > li:last-child {
+    background-color: var(--color-card);
+  }
+
+  .milestone h3 {
+    color: var(--color-accent);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: clamp(1rem, 2.8vw, 1.2rem);
+    line-height: 1.35;
+  }
+
+  p,
+  dl {
+    margin: 0.4rem 0 0;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .tasks {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 0.75rem;
+
+    > div + div {
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--color-pink);
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    p {
+      word-break: auto-phrase;
+    }
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem;
+
+      > div + div {
+        padding-top: 0;
+        padding-inline-start: 1.1rem;
+        border-top: 0;
+        border-inline-start: 1px solid var(--color-pink);
+      }
+    }
+  }
+
+  .dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 0.45rem;
+    }
+  }
+
+  .dates dd,
+  .date {
+    font-weight: 700;
+  }
+
+  .period-content ul {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .note {
+    margin: 1.25rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+</style>

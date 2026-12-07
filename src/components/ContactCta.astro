@@ -1,13 +1,7 @@
 ---
-/**
- * 連絡先 (公式 X の DM) の案内。トップ・ABOUT・MEMBERS で共通に使う。
- * 箱で囲まず、大きな X アイコン + アカウント名 (全体がリンク) と短い説明文だけを中央に置く。
- */
-import { TWITTER_ACCOUNT, TWITTER_URL } from "../data/site";
-import XIcon from "./ui/XIcon.astro";
+import XAccountLink from "./XAccountLink.astro";
 
 interface Props {
-  /** アカウント名の下に添える説明文 */
   message?: string;
 }
 
@@ -15,11 +9,8 @@ const { message = "お問い合わせ・入班希望は、公式X(旧Twitter)の
 ---
 
 <div class="contact-cta">
-  <a class="account stitch-pill" href={TWITTER_URL} target="_blank" rel="noopener noreferrer">
-    <XIcon label="X" class="icon" />
-    <span class="handle">{TWITTER_ACCOUNT}</span>
-  </a>
-  <p class="message">{message}</p>
+  <XAccountLink />
+  <p>{message}</p>
 </div>
 
 <style>
@@ -30,24 +21,7 @@ const { message = "お問い合わせ・入班希望は、公式X(旧Twitter)の
     text-align: center;
   }
 
-  .account {
-    gap: 0.75rem;
-    padding: 0.9rem 2.25rem;
-    font-size: min(1.35rem, 5.5vw);
-  }
-
-  /* X のロゴは字面が小さく見えるため、文字より一回り大きくする */
-  .account :global(.icon) {
-    font-size: 1.3em;
-  }
-
-  .handle {
-    font-family: var(--font-round);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-
-  .message {
+  p {
     margin: 0;
     color: var(--color-text-muted);
   }

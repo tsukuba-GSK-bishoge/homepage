@@ -3,24 +3,18 @@ import PageLayout from "../layouts/PageLayout.astro";
 import Section from "../components/ui/Section.astro";
 import Card from "../components/ui/Card.astro";
 import Accent from "../components/ui/Accent.astro";
+import PlanningGuide from "../components/PlanningGuide.astro";
 import ContactCta from "../components/ContactCta.astro";
 import { Image } from "astro:assets";
 import bishogechan from "../assets/bishogechan.webp";
 
-/** びしょげちゃんのファンアート用ハッシュタグ (X で検索できるようにリンクする) */
 const FA_TAG = "びしょげちゃんの美画像";
 const FA_TAG_URL = `https://x.com/hashtag/${encodeURIComponent(FA_TAG)}`;
-
-const steps = [
-  { label: "企画書", text: "を班長に提出" },
-  { label: "企画会議", text: "に出席" },
-  { label: "企画発表会", text: "にてプレゼン" },
-];
 ---
 
 <PageLayout
   selected="ABOUT"
-  description="美少女ゲーム制作班「Philia」の活動内容・活動場所・企画の立て方と、企画者・シナリオ・原画・スクリプト・広報・制作進行の各役職を紹介します。">
+  description="美少女ゲーム制作班「Philia」の活動内容・活動場所・企画の進め方と、企画者・シナリオ・原画・スクリプト・広報・制作進行の各役職を紹介します。">
   <Section en="CONCEPT" title="美少女ゲーム制作班「Philia」とは">
     <p class="lead">
       現代視覚文化研究会美少女ゲーム制作班では、主に<Accent>ノベルゲーム（美少女ゲーム/ＰＣゲーム）</Accent
@@ -36,33 +30,15 @@ const steps = [
         <dd>筑波大学文化系サークル館2F BOX<small>（週によって変更することもあります）</small></dd>
       </Card>
       <Card class="info-item">
-        <dt>活動曜日</dt>
-        <dd>木曜日</dd>
+        <dt>活動日</dt>
+        <dd>毎週木曜日</dd>
       </Card>
     </dl>
   </Section>
 
-  <Section en="PLANNING" title="企画の立て方">
-    <p class="lead">
-      新規ゲーム制作企画を立てたい者（<Accent>企画者</Accent>）は、年に二回（春/秋）行われる<Accent>企画発表会</Accent
-      >にてプレゼンを行い、制作に必要な人員を募集することができます。
-    </p>
-
-    <ol class="steps">
-      {
-        steps.map((step, index) => (
-          <Card as="li" class="step">
-            <span class="step-number">STEP {index + 1}</span>
-            <p>{[<Accent>{step.label}</Accent>, step.text]}</p>
-          </Card>
-        ))
-      }
-    </ol>
-  </Section>
+  <PlanningGuide />
 
   <Section en="ROLES" title="各役職について">
-    <p class="lead"><Accent>企画発表会</Accent>を見た後に希望の作品、役職の志望をすることができます。</p>
-
     <div class="roles">
       <Card as="article" class="role">
         <h3>企画者（ライン長）</h3>
@@ -161,7 +137,6 @@ const steps = [
 </PageLayout>
 
 <style>
-  /* イメージキャラクター: 左に全身の立ち絵、右に名前と説明。狭い画面では縦に並べる */
   .character {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -198,12 +173,11 @@ const steps = [
 
   .character-name {
     margin: 0.25rem 0 1rem;
-    font-family: var(--font-round);
+    font-family: var(--font-base);
     font-size: min(1.8rem, 7vw);
     font-weight: 700;
   }
 
-  /* プロフィール: 本名・呼び名・学年・担当・ファンアートタグを横に並べる小さな表 */
   .profile {
     display: flex;
     flex-wrap: wrap;
@@ -223,12 +197,12 @@ const steps = [
 
     dd {
       margin: 0;
-      font-family: var(--font-round);
+      font-family: var(--font-base);
       font-weight: 700;
 
       a {
-        color: var(--color-pink-text);
-        text-decoration-color: var(--color-border);
+        color: var(--color-accent);
+        text-decoration-color: var(--color-pink);
         text-decoration-thickness: 2px;
         text-underline-offset: 0.25em;
       }
@@ -263,7 +237,7 @@ const steps = [
 
     dd {
       margin: 0.25rem 0 0;
-      font-family: var(--font-round);
+      font-family: var(--font-base);
       font-size: 1.15rem;
       font-weight: 700;
     }
@@ -274,34 +248,6 @@ const steps = [
       font-size: 0.8rem;
       color: var(--color-text-muted);
     }
-  }
-
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    @media screen and (max-width: 767.98px) {
-      grid-template-columns: 1fr;
-    }
-
-    p {
-      margin: 0.5rem 0 0;
-      font-family: var(--font-round);
-      font-size: 1.1rem;
-    }
-  }
-
-  .step-number {
-    display: inline-block;
-    color: var(--color-accent);
-    font-family: var(--font-display);
-    font-size: 0.8rem;
-    font-weight: bold;
-    letter-spacing: 0.15em;
   }
 
   .roles {
@@ -316,8 +262,8 @@ const steps = [
     h3 {
       margin: 0 0 0.75rem;
       padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--patch-edge, var(--color-border));
-      font-family: var(--font-round);
+      border-bottom: 1px solid var(--patch-edge);
+      font-family: var(--font-base);
       font-size: 1.2rem;
       font-weight: 700;
     }

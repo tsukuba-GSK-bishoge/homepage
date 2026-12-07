@@ -8,20 +8,15 @@ interface Props {
 const { selected } = Astro.props;
 ---
 
-<nav class="hamburger-menu" aria-label="メインメニュー">
-  <button
-    class="toggle"
-    type="button"
-    aria-expanded="false"
-    aria-controls="hamburger-menu-list"
-    aria-label="メニューを開く">
+<nav class="site-nav" aria-label="メインメニュー">
+  <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="メニューを開く">
     <span class="icon" aria-hidden="true">
       <span class="line"></span>
       <span class="line"></span>
       <span class="line"></span>
     </span>
   </button>
-  <div class="list" id="hamburger-menu-list">
+  <div class="list" id="site-nav-list">
     <div class="list-inner">
       {
         NAV_TABS.map((tab) => (
@@ -39,7 +34,6 @@ const { selected } = Astro.props;
 </nav>
 
 <style>
-  /* フェルトのまるいボタン */
   .toggle {
     display: block;
     margin-inline: auto;
@@ -47,7 +41,7 @@ const { selected } = Astro.props;
     width: 3.75rem;
     height: 3.75rem;
     background-color: #ffffff;
-    border: 2px solid var(--color-border);
+    border: 2px solid var(--color-pink);
     border-radius: 50%;
     cursor: pointer;
   }
@@ -66,7 +60,7 @@ const { selected } = Astro.props;
     width: 70%;
     height: 3px;
     border-radius: 3px;
-    background-color: var(--color-theme);
+    background-color: var(--color-pink);
     transition:
       top 300ms ease,
       opacity 300ms ease,
@@ -83,7 +77,7 @@ const { selected } = Astro.props;
     }
   }
 
-  .hamburger-menu.open .line {
+  .site-nav.open .line {
     top: calc(50% - 1.5px);
 
     &:nth-child(1) {
@@ -107,7 +101,7 @@ const { selected } = Astro.props;
       visibility 300ms;
   }
 
-  .hamburger-menu.open .list {
+  .site-nav.open .list {
     grid-template-rows: 1fr;
     visibility: visible;
   }
@@ -118,7 +112,7 @@ const { selected } = Astro.props;
     overflow: hidden;
   }
 
-  .hamburger-menu.open .list-inner {
+  .site-nav.open .list-inner {
     padding-top: 1rem;
   }
 
@@ -137,20 +131,15 @@ const { selected } = Astro.props;
 
     &.selected {
       background-color: #ffffff;
-      border-color: var(--color-border);
+      border-color: var(--color-pink);
 
-      /* カードと同じ、縁の内側を一周する縫い目 */
       &::before {
         content: "";
         position: absolute;
         inset: 4px;
-        border: 1.5px dashed var(--color-stitch);
+        border: var(--stitch);
         border-radius: calc(1.25rem - 6px);
         pointer-events: none;
-      }
-
-      .en-text {
-        color: var(--color-accent);
       }
     }
   }
@@ -161,15 +150,69 @@ const { selected } = Astro.props;
   }
 
   .ja-text {
-    font-family: var(--font-round);
+    font-family: var(--font-base);
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--color-text-muted);
   }
+  @media (min-width: 768px) {
+    .toggle {
+      display: none;
+    }
+
+    .list,
+    .site-nav.open .list {
+      display: block;
+      visibility: visible;
+    }
+
+    .list-inner,
+    .site-nav.open .list-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25rem clamp(0.25rem, 1.5vw, 1.5rem);
+      max-width: 1200px;
+      margin-inline: auto;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .tab {
+      display: block;
+      padding: 0.45em 1em 0.4em;
+      background-color: transparent;
+      text-align: center;
+      transition: background-color 0.2s;
+
+      &:not(.selected):hover {
+        background-color: rgb(255 255 255 / 0.5);
+      }
+
+      &.selected::before {
+        inset: 3px;
+        border-radius: calc(1.25rem - 5px);
+      }
+    }
+
+    .en-text,
+    .ja-text {
+      display: block;
+    }
+
+    .en-text {
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+    }
+
+    .ja-text {
+      font-size: 0.8rem;
+    }
+  }
 </style>
 
 <script>
-  const menu = document.querySelector<HTMLElement>(".hamburger-menu");
+  const menu = document.querySelector<HTMLElement>(".site-nav");
   const toggle = menu?.querySelector<HTMLButtonElement>(".toggle");
 
   const setOpen = (isOpen: boolean) => {
@@ -182,7 +225,7 @@ const { selected } = Astro.props;
 
   // Esc キーで閉じ、フォーカスをボタンに戻す
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && menu?.classList.contains("open")) {
+    if (event.key === "Escape" && toggle?.checkVisibility() && menu?.classList.contains("open")) {
       setOpen(false);
       toggle?.focus();
     }
