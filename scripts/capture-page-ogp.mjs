@@ -1,20 +1,19 @@
-// 作品ページ・ブログ記事以外のページ (トップ・ABOUT など) の OGP 画像として、
-// ファーストビュー (1200x630) のスクリーンショットを撮って public/og/pages/ に保存するスクリプト。
+// 作品ページ・ブログ記事以外のすべてのページ (トップ・ABOUT など) で共通に使う OGP 画像として、
+// トップページのファーストビュー (1200x630) のスクリーンショットを撮って public/og/home.jpg に保存するスクリプト。
 //
 // 使い方:
 //   npm run build        # 最新の状態をビルドしておく
-//   npm run ogp:pages    # dist をプレビューサーバーで配信し、各ページを撮影する
+//   npm run ogp:pages    # dist をプレビューサーバーで配信し、トップページを撮影する
 //
 // Chrome (または Chromium) が必要です。見つからない場合は環境変数 CHROME_PATH で実行ファイルを指定してください。
-// デザインやページの内容を変えたら撮り直し、public/og/pages/ をコミットしてください。
+// トップページのデザインや内容を変えたら撮り直し、public/og/home.jpg をコミットしてください。
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { NAV_TABS } from "../src/data/navigation.ts";
-import { PAGE_OG_DIR, pageOgKey } from "../src/utils/pageOgKey.ts";
+import { PAGE_OG_IMAGE } from "../src/utils/pageOgImage.ts";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -23,9 +22,7 @@ const SCALE = 2;
 const PORT = 4399;
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const outputDir = path.join(root, "public", PAGE_OG_DIR);
-// ナビゲーションにあるページ (作品・ブログの個別ページは src/utils/ogImage.ts で生成するので対象外)
-const pages = NAV_TABS.map((tab) => tab.url);
+const outputFile = path.join(root, "public", PAGE_OG_IMAGE);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -118,20 +115,20 @@ try {
     deviceScaleFactor: SCALE,
     mobile: false,
   });
-  // アニメーションによる撮影タイミングのぶれを防ぐ (スライダーの自動再生なども止まる)
+  // アニメーションによる撮影タイミングのぶれを防ぐ
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 
-  mkdirSync(outputDir, { recursive: true });
-  for (const page of pages) {
-    await cdp.send("Page.navigate", { url: `http://localhost:${PORT}${page}` });
-    await sleep(1500);
-    await cdp.send("Runtime.evaluate", { expression: "document.fonts.ready", awaitPromise: true });
-    await sleep(500);
-    const { data } = await cdp.send("Page.captureScreenshot", { format: "png" });
-    const file = path.join(outputDir, `${pageOgKey(page)}.jpg`);
-    await sharp(Buffer.from(data, "base64")).resize(WIDTH, HEIGHT).jpeg({ quality: 88, mozjpeg: true }).toFile(file);
-    console.log(`${page} → ${path.relative(root, file)}`);
-  }
+  mkdirSync(path.dirname(outputFile), { recursive: true });
+  await cdp.send("Page.navigate", { url: `http://localhost:${PORT}/` });
+  await sleep(1500);
+  await cdp.send("Runtime.evaluate", { expression: "document.fonts.ready", awaitPromise: true });
+  await sleep(500);
+  const { data } = await cdp.send("Page.captureScreenshot", { format: "png" });
+  await sharp(Buffer.from(data, "base64"))
+    .resize(WIDTH, HEIGHT)
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toFile(outputFile);
+  console.log(`/ → ${path.relative(root, outputFile)}`);
   cdp.close();
 } finally {
   chrome.kill();
