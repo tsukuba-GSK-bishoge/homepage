@@ -1,4 +1,10 @@
-import type { OgImage } from "../layouts/Layout.astro";
+export interface OgImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  type?: string;
+}
 
 export const SITE_TITLE = "筑波大学現代視覚文化研究会 美少女ゲーム制作班";
 /** ホーム画面に追加したときなど、短い名前が必要な場所で使う (manifest.json の short_name と揃える) */

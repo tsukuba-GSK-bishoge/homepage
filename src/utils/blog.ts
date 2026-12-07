@@ -6,7 +6,7 @@ export const toIsoDate = (date: string) => date.replaceAll("/", "-");
 /** ブログ記事を新しい順に取得する */
 export async function getSortedPosts() {
   const posts = await getCollection("blog");
-  return posts.sort((a, b) => toIsoDate(b.data.date).localeCompare(toIsoDate(a.data.date)));
+  return posts.sort((a, b) => b.data.date.localeCompare(a.data.date));
 }
 
 export const postUrl = (id: string) => `/blog/${id}/`;

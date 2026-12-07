@@ -5,7 +5,8 @@ interface Props {
   selected: NavSelection;
 }
 
-const { selected } = Astro.props;
+const { selected }: Props = Astro.props;
+const pathname = Astro.url.pathname;
 ---
 
 <nav class="site-nav" aria-label="メインメニュー">
@@ -18,18 +19,33 @@ const { selected } = Astro.props;
   </button>
   <div class="list" id="site-nav-list">
     <div class="list-inner">
-      {NAV_TABS.map((tab) => (
-        <a
-          href={tab.url}
-          class:list={["tab", { selected: selected === tab.text }]}
-          aria-current={selected === tab.text ? "page" : undefined}>
-          <span class="en-text">{tab.text}</span>
-          <span class="ja-text">{tab.jaText}</span>
-        </a>
-      ))}
+      {NAV_TABS.map((tab) => {
+        const active = selected === tab.text;
+        const current = pathname === tab.url ? "page" : "location";
+
+        return (
+          <a href={tab.url} class:list={["tab", { selected: active }]} aria-current={active ? current : undefined}>
+            <span class="en-text">{tab.text}</span>
+            <span class="ja-text">{tab.jaText}</span>
+          </a>
+        );
+      })}
     </div>
   </div>
 </nav>
+
+<noscript>
+  <style is:inline>
+    .site-nav .toggle {
+      display: none;
+    }
+
+    .site-nav .list {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+  </style>
+</noscript>
 
 <style>
   .toggle {
@@ -62,7 +78,8 @@ const { selected } = Astro.props;
     transition:
       top 300ms ease,
       opacity 300ms ease,
-      transform 300ms ease;
+      transform 300ms ease,
+      background-color 150ms ease;
 
     &:nth-child(1) {
       top: 25%;
@@ -120,7 +137,7 @@ const { selected } = Astro.props;
     align-items: baseline;
     gap: 0.75rem;
     padding: 0.7rem 1.25rem;
-    background-color: rgb(255 255 255 / 0.75);
+    background-color: rgb(255 255 255 / 0.6);
     border: 2px solid transparent;
     border-radius: 1.25rem;
     color: inherit;
@@ -153,6 +170,32 @@ const { selected } = Astro.props;
     font-weight: 500;
     color: var(--color-text-muted);
   }
+
+  @media (width < 768px) {
+    .toggle,
+    .tab {
+      transition: background-color 0.15s;
+    }
+
+    .toggle:hover,
+    .toggle:focus-visible {
+      background-color: var(--color-action-hover);
+
+      .line {
+        background-color: var(--color-accent);
+      }
+    }
+
+    .tab:not(.selected):hover,
+    .tab:not(.selected):focus-visible {
+      background-color: var(--color-card);
+    }
+
+    .tab:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
   @media (min-width: 768px) {
     .toggle {
       display: none;
@@ -212,20 +255,26 @@ const { selected } = Astro.props;
 <script>
   const menu = document.querySelector<HTMLElement>(".site-nav");
   const toggle = menu?.querySelector<HTMLButtonElement>(".toggle");
+  const list = menu?.querySelector<HTMLElement>(".list");
 
-  const setOpen = (isOpen: boolean) => {
-    menu?.classList.toggle("open", isOpen);
-    toggle?.setAttribute("aria-expanded", String(isOpen));
-    toggle?.setAttribute("aria-label", isOpen ? "メニューを閉じる" : "メニューを開く");
-  };
+  if (menu && toggle && list) {
+    const narrow = matchMedia("(width < 768px)");
 
-  toggle?.addEventListener("click", () => setOpen(!menu?.classList.contains("open")));
+    const setOpen = (open: boolean) => {
+      menu.classList.toggle("open", open);
+      list.inert = narrow.matches && !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
+    };
 
-  // Esc キーで閉じ、フォーカスをボタンに戻す
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && toggle?.checkVisibility() && menu?.classList.contains("open")) {
-      setOpen(false);
-      toggle?.focus();
-    }
-  });
+    setOpen(false);
+    narrow.addEventListener("change", () => setOpen(false));
+    toggle.addEventListener("click", () => setOpen(!menu.classList.contains("open")));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && narrow.matches && menu.classList.contains("open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
 </script>

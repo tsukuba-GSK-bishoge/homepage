@@ -17,8 +17,7 @@
 
   --patch-bg: var(--color-card);
   --patch-edge: var(--color-pink);
-  --patch-thread: var(--color-pink);
-  --gradient-header: linear-gradient(to right, var(--color-pink), #ffdcca);
+  --site-gradient: linear-gradient(to right, var(--color-pink), #ffdcca);
 
   --font-base: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
   --font-display: "CHI_SavannaG", var(--font-base);
@@ -97,7 +96,7 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-pink);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
 

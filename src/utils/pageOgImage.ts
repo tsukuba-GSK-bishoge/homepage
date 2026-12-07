@@ -4,7 +4,7 @@ export const PAGE_OG_IMAGES: Readonly<Record<string, string>> = {
   "/blog/": "og/blog.jpg",
   "/members/": "og/members.jpg",
   "/works/": "og/works.jpg",
-  "/404/": "og/404.jpg",
+  "/404.html": "og/404.jpg",
 };
 
 export const PAGE_OG_WIDTH = 1200;

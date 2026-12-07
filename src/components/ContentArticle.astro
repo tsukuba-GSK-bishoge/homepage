@@ -1,0 +1,82 @@
+---
+import Card from "./ui/Card.astro";
+import LinkButton from "./ui/LinkButton.astro";
+import "../styles/markdown.css";
+
+interface Props {
+  title: string;
+  back: { href: string; label: string };
+  date?: { label: string; datetime: string };
+  play?: string;
+}
+
+const { title, back, date, play }: Props = Astro.props;
+---
+
+<Card as="article" class="article">
+  <header class="header">
+    {date && (
+      <time class="date" datetime={date.datetime}>
+        {date.label}
+      </time>
+    )}
+    <h1 class:list={["title", { dated: date }]}>{title}</h1>
+    {play && (
+      <p class="play">
+        <LinkButton href={play}>ブラウザで遊ぶ</LinkButton>
+      </p>
+    )}
+  </header>
+  <div class="markdown">
+    <slot />
+  </div>
+</Card>
+<div class="actions">
+  <LinkButton href={back.href}>{back.label}</LinkButton>
+</div>
+
+<style>
+  .article {
+    padding: 2.5rem;
+
+    @media (max-width: 767.98px) {
+      padding: 1.6rem 1.25rem 1.5rem;
+    }
+  }
+
+  .header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--patch-edge);
+  }
+
+  .date {
+    display: inline-block;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-base);
+    font-size: min(1.9rem, 7vw);
+    font-weight: 700;
+    line-height: 1.4;
+
+    &.dated {
+      margin-top: 0.75rem;
+      font-size: min(1.8rem, 7vw);
+    }
+  }
+
+  .play {
+    margin: 1.25rem 0 0;
+  }
+
+  .actions {
+    margin-top: 2.5rem;
+  }
+</style>

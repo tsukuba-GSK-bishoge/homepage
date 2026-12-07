@@ -27,20 +27,22 @@ function* walk(target) {
   }
 }
 
+const jpeg = (image) => image.jpeg({ quality: 88, mozjpeg: true });
 const encode = {
   ".webp": (image) => image.webp({ quality: 88, effort: 6 }),
   ".png": (image) => image.png({ compressionLevel: 9, effort: 10 }),
-  ".jpg": (image) => image.jpeg({ quality: 88, mozjpeg: true }),
-  ".jpeg": (image) => image.jpeg({ quality: 88, mozjpeg: true }),
+  ".jpg": jpeg,
+  ".jpeg": jpeg,
 };
 
 let saved = 0;
 for (const file of targets.flatMap((target) => [...walk(target)])) {
-  const { width = 0, height = 0 } = await sharp(file).metadata();
+  const { width = 0, height = 0, pages = 1 } = await sharp(file).metadata();
+  if (pages > 1) continue;
   if (Math.max(width, height) <= MAX_EDGE) continue;
 
   const before = statSync(file).size;
-  const image = sharp(file).resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside" });
+  const image = sharp(file).autoOrient().resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside" });
   const output = await encode[path.extname(file).toLowerCase()](image).toBuffer();
   if (output.length >= before) continue;
 

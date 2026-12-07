@@ -15,7 +15,7 @@ const root = new URL("../public/", import.meta.url);
 const logoPath = fileURLToPath(new URL("og-image.webp", root));
 const outputPath = fileURLToPath(new URL("og-image.jpg", root));
 
-// global.css の --gradient-header と同じ配色
+// global.css の --site-gradient と同じ配色
 const background = Buffer.from(`
 <svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
   <defs>
