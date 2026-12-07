@@ -1,11 +1,10 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import { getCollection, render } from "astro:content";
 import PageLayout from "../../layouts/PageLayout.astro";
-import Card from "../../components/ui/Card.astro";
-import LinkButton from "../../components/ui/LinkButton.astro";
+import ContentArticle from "../../components/ContentArticle.astro";
 import { SITE_TITLE } from "../../data/site";
 import { ogImageFor } from "../../utils/ogImage";
-import "../../styles/markdown.css";
 
 export async function getStaticPaths() {
   const works = await getCollection("works");
@@ -15,70 +14,24 @@ export async function getStaticPaths() {
   }));
 }
 
-const { work } = Astro.props;
+const { work }: InferGetStaticPropsType<typeof getStaticPaths> = Astro.props;
 const { Content } = await render(work);
 
 // 作品紹介文は長いため、meta description 用に 120 文字程度に切り詰める
 const DESCRIPTION_LENGTH = 120;
+const segments = Array.from(new Intl.Segmenter("ja").segment(work.data.description), ({ segment }) => segment);
 const description =
-  work.data.description.length > DESCRIPTION_LENGTH
-    ? `${work.data.description.slice(0, DESCRIPTION_LENGTH)}…`
-    : work.data.description;
+  segments.length > DESCRIPTION_LENGTH ? `${segments.slice(0, DESCRIPTION_LENGTH).join("")}…` : work.data.description;
 ---
 
 <PageLayout
   selected="WORKS"
-  heading={{ en: "WORKS", ja: "作品紹介", as: "h2" }}
+  heading={{ en: "WORKS", ja: "作品紹介", as: "p" }}
   title={`${work.data.title} | ${SITE_TITLE}`}
   description={description}
   ogType="article"
   ogImage={ogImageFor("works", work.id, `${work.data.title} キービジュアル`)}>
-  <Card as="article" class="work">
-    <header class="header">
-      <h1 class="title">{work.data.title}</h1>
-      {work.data.play && (
-        <p class="play">
-          <LinkButton href={work.data.play}>ブラウザで遊ぶ</LinkButton>
-        </p>
-      )}
-    </header>
-    <div class="markdown">
-      <Content />
-    </div>
-  </Card>
-  <div class="actions">
-    <LinkButton href="/works/">作品一覧に戻る</LinkButton>
-  </div>
+  <ContentArticle title={work.data.title} play={work.data.play} back={{ href: "/works/", label: "作品一覧に戻る" }}>
+    <Content />
+  </ContentArticle>
 </PageLayout>
-
-<style>
-  .work {
-    padding: 2.5rem;
-
-    @media screen and (max-width: 767.98px) {
-      padding: 1.6rem 1.25rem 1.5rem;
-    }
-  }
-
-  .header {
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--patch-edge);
-  }
-
-  .title {
-    margin: 0;
-    font-family: var(--font-base);
-    font-size: min(1.9rem, 7vw);
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .play {
-    margin: 1.25rem 0 0;
-  }
-
-  .actions {
-    margin-top: 2.5rem;
-  }
-</style>

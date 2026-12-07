@@ -120,7 +120,7 @@ scripts/
   | `Accent`     | 本文中の強調 (ピンクのマーカー)                                            |
 
 - **本文は左揃え**: 長い文章を中央揃えにすると読みにくいため、中央揃えは見出し・ボタン・ヘッダーなどに使います。本文中に `<br />` で改行位置を固定するのも避けてください (画面幅によって不自然な折り返しになります)。
-- **CSS 変数を使う**: 色・グラデーション・フォント・本文幅は `src/styles/global.css` の変数 (`--color-accent`, `--gradient-header`, `--font-display`, `--content-width` など) を使ってください。
+- **CSS 変数を使う**: 色・グラデーション・フォント・本文幅は `src/styles/global.css` の変数 (`--color-accent`, `--site-gradient`, `--font-display`, `--content-width` など) を使ってください。
 - スタイルは各 `.astro` ファイルの `<style>` (スコープ付き) に書きます。`<style is:global>` は他のページに影響しやすいので避けてください。Markdown から生成される要素にはスコープが効かないため、本文のスタイルは `src/styles/markdown.css` (`.markdown` クラス配下) にまとめています。
 - レスポンシブのブレークポイントは `768px` です (`max-width: 767.98px` がモバイル。これ未満でハンバーガーメニューに切り替わります)。
 - サイト内リンクは **末尾スラッシュ付き** (`/about/`) で書いてください (`astro.config.mjs` の `trailingSlash: "always"`)。スラッシュなしだと nginx でのリダイレクトが 1 回余分に発生します。
@@ -142,7 +142,7 @@ scripts/
 - **OGP 画像** (SNS でシェアされたときの画像、1200×630 の JPEG) は 3 種類あります。
   - **作品ページ・ブログ記事**: ビルド時に自動生成されます (キービジュアルまたは日付 + タイトル入り、`src/utils/ogImage.ts`)。作品や記事を追加するだけで作られます。専用の画像を使いたい場合は `src/assets/{works|blog}/{slug}/ogp.{png|jpg|webp}` を置くと、そちらが優先されます (1200×630 に切り抜かれます)。
   - **固定ページ (トップ・ABOUT など)**: ページごとのファーストビュー画像を `public/og/` に置きます。デザインや内容を変えたら `npm run build && npm run ogp:pages` で撮り直してください。Chrome が見つからない場合は `CHROME_PATH` で指定します。撮影対象を追加する場合は `src/utils/pageOgImage.ts` に登録します。
-  - **スクリーンショットがないページ・404**: サイト共通の `public/og-image.jpg`。ロゴを差し替えたら `node scripts/generate-og-image.mjs` で再生成してください。
+  - **スクリーンショットがないページ**: サイト共通の `public/og-image.jpg`。ロゴを差し替えたら `node scripts/generate-og-image.mjs` で再生成してください。
 - サイト名・SNS アカウント・説明文などは `src/data/site.ts` で管理しています。`public/manifest.json` の `name` / `short_name` / `theme_color` も合わせて更新してください。
 
 ## コンテンツの更新

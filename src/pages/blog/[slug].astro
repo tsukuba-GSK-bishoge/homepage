@@ -1,20 +1,19 @@
 ---
+import type { InferGetStaticPropsType } from "astro";
 import { getCollection, render } from "astro:content";
 import PageLayout from "../../layouts/PageLayout.astro";
-import Card from "../../components/ui/Card.astro";
-import LinkButton from "../../components/ui/LinkButton.astro";
+import ContentArticle from "../../components/ContentArticle.astro";
 import { postUrl, toIsoDate } from "../../utils/blog";
 import { blogPosting } from "../../utils/structuredData";
 import { SITE_TITLE } from "../../data/site";
 import { ogImageFor } from "../../utils/ogImage";
-import "../../styles/markdown.css";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
-const { post } = Astro.props;
+const { post }: InferGetStaticPropsType<typeof getStaticPaths> = Astro.props;
 const { Content } = await render(post);
 const publishedTime = toIsoDate(post.data.date);
 const ogImage = ogImageFor("blog", post.id, post.data.title);
@@ -22,7 +21,7 @@ const ogImage = ogImageFor("blog", post.id, post.data.title);
 
 <PageLayout
   selected="BLOG"
-  heading={{ en: "BLOG", ja: "ブログ", as: "h2" }}
+  heading={{ en: "BLOG", ja: "ブログ", as: "p" }}
   title={`${post.data.title} | ${SITE_TITLE}`}
   description={post.data.description}
   ogType="article"
@@ -35,55 +34,10 @@ const ogImage = ogImageFor("blog", post.id, post.data.title);
     datePublished: publishedTime,
     image: ogImage.src,
   })}>
-  <Card as="article" class="post">
-    <header class="header">
-      <time class="date" datetime={publishedTime}>
-        {post.data.date}
-      </time>
-      <h1 class="title">{post.data.title}</h1>
-    </header>
-    <div class="markdown">
-      <Content />
-    </div>
-  </Card>
-  <div class="actions">
-    <LinkButton href="/blog/">ブログ一覧に戻る</LinkButton>
-  </div>
+  <ContentArticle
+    title={post.data.title}
+    date={{ label: post.data.date, datetime: publishedTime }}
+    back={{ href: "/blog/", label: "ブログ一覧に戻る" }}>
+    <Content />
+  </ContentArticle>
 </PageLayout>
-
-<style>
-  .post {
-    padding: 2.5rem;
-
-    @media screen and (max-width: 767.98px) {
-      padding: 1.6rem 1.25rem 1.5rem;
-    }
-  }
-
-  .header {
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--patch-edge);
-  }
-
-  .date {
-    display: inline-block;
-    color: var(--color-accent);
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-    font-weight: bold;
-    letter-spacing: 0.1em;
-  }
-
-  .title {
-    margin: 0.75rem 0 0;
-    font-family: var(--font-base);
-    font-size: min(1.8rem, 7vw);
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .actions {
-    margin-top: 2.5rem;
-  }
-</style>

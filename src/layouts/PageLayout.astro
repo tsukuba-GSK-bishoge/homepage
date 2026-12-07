@@ -2,27 +2,26 @@
 import Layout, { type Props as LayoutProps } from "./Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import PageTitle from "../components/ui/PageTitle.astro";
+import PageTitle, { type Props as PageTitleProps } from "../components/ui/PageTitle.astro";
 import { NAV_TABS, type NavSelection } from "../data/navigation";
 import { SITE_TITLE } from "../data/site";
 
 interface Props extends LayoutProps {
   selected: NavSelection;
-  heading?: { en: string; ja?: string; as?: "h1" | "h2" } | false;
+  heading?: Omit<PageTitleProps, "id"> | false;
 }
 
 const { selected, title, heading: customHeading, ...layoutProps }: Props = Astro.props;
 
-const tab = NAV_TABS.find((tab) => tab.text === selected);
-const isHome = tab?.text === "HOME";
-const heading = customHeading ?? (tab && !isHome ? { en: tab.text, ja: tab.jaText } : false);
-const pageTitle = title ?? (tab && !isHome ? `${tab.jaText} | ${SITE_TITLE}` : SITE_TITLE);
+const tab = selected === "HOME" ? undefined : NAV_TABS.find((tab) => tab.text === selected);
+const heading = customHeading ?? (tab && { en: tab.text, ja: tab.jaText });
+const pageTitle = title ?? (tab ? `${tab.jaText} | ${SITE_TITLE}` : SITE_TITLE);
 ---
 
 <Layout {...layoutProps} title={pageTitle}>
   <Header selected={selected} />
   <main class="page-main">
-    {heading && <PageTitle en={heading.en} ja={heading.ja} as={heading.as} />}
+    {heading && <PageTitle {...heading} />}
     <slot />
   </main>
   <Footer />

@@ -1,22 +1,23 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
+const redirects = {
+  "/news/": "/blog/",
+  "/contact/": "/members/",
+  "/character/": "/",
+};
+const legacyPaths = new Set(Object.keys(redirects));
+
 export default defineConfig({
   site: "https://bishojo.gsk-tsukuba.net",
   // dist には {page}/index.html の形で出力されるため、リンクも末尾スラッシュ付きに統一する
   // (スラッシュなしの URL は nginx でのリダイレクトが 1 回余分に発生する)
   trailingSlash: "always",
-  // 廃止したページの旧 URL からの転送
-  // (お知らせ → ブログ / お問い合わせ → 連絡先を載せたメンバー募集 / キャラクター → トップのセクション)
-  redirects: {
-    "/news/": "/blog/",
-    "/contact/": "/members/",
-    "/character/": "/",
-  },
+  redirects,
   integrations: [
     sitemap({
       // リダイレクト用のページはサイトマップに載せない
-      filter: (page) => !/\/(news|contact|character)\/$/.test(page),
+      filter: (page) => !legacyPaths.has(new URL(page).pathname),
     }),
   ],
   // リンクにカーソルを合わせた (スマホではタップした) 時点で次のページを先読みし、ページ移動を速くする

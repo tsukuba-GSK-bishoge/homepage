@@ -91,7 +91,7 @@
 
   if (cursor && tip && follower) {
     const root = document.documentElement;
-    const available = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
+    const forcedColors = matchMedia("(forced-colors: active)");
     const nativeCursorTargets = 'input, textarea, select, iframe, [contenteditable]:not([contenteditable="false"])';
     const actions = 'a[href], button:not(:disabled), summary, label[for], [role="button"], [role="link"]';
 
@@ -100,41 +100,39 @@
       root.removeAttribute("data-site-cursor");
     };
 
-    document.addEventListener(
-      "pointermove",
-      (event) => {
-        const target = event.target;
-        if (
-          !available.matches ||
-          event.pointerType !== "mouse" ||
-          !(target instanceof Element) ||
-          target.closest(nativeCursorTargets)
-        ) {
-          hide();
-          return;
-        }
+    const update = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
 
-        const position = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-        tip.style.transform = position;
-        follower.style.transform = position;
-        cursor.toggleAttribute("data-action", Boolean(target.closest(actions)));
+      const target = event.target;
+      if (forcedColors.matches || !(target instanceof Element) || target.closest(nativeCursorTargets)) {
+        hide();
+        return;
+      }
 
-        if (cursor.hidden) {
-          cursor.hidden = false;
-          root.setAttribute("data-site-cursor", "");
-        }
-      },
-      { passive: true }
-    );
+      const position = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+      tip.style.transform = position;
+      follower.style.transform = position;
+      cursor.toggleAttribute("data-action", Boolean(target.closest(actions)));
+
+      if (cursor.hidden) {
+        cursor.hidden = false;
+        root.setAttribute("data-site-cursor", "");
+      }
+    };
+
+    document.addEventListener("pointerover", update, { passive: true });
+    document.addEventListener("pointermove", update, { passive: true });
 
     document.addEventListener("pointerout", (event) => {
-      if (!event.relatedTarget) hide();
+      if (event.pointerType === "mouse" && !event.relatedTarget) hide();
     });
     document.addEventListener("pointerdown", (event) => {
       if (event.pointerType !== "mouse") hide();
     });
-    document.addEventListener("pointercancel", hide);
+    document.addEventListener("pointercancel", (event) => {
+      if (event.pointerType === "mouse") hide();
+    });
     window.addEventListener("blur", hide);
-    available.addEventListener("change", hide);
+    forcedColors.addEventListener("change", hide);
   }
 </script>

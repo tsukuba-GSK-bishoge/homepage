@@ -335,12 +335,33 @@ const works = (await getCollection("works")).sort(
   }
 
   .work-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 38vw), 1fr));
-    gap: 1.75rem 1.25rem;
+    --column-gap: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.75rem var(--column-gap);
     margin: 0;
     padding: 0;
     list-style: none;
+    container-type: inline-size;
+
+    > li {
+      --columns: 2;
+      min-width: 0;
+      flex: 0 0 calc((100% - (var(--columns) - 1) * var(--column-gap)) / var(--columns));
+
+      @container (min-width: 31rem) {
+        --columns: 3;
+      }
+
+      @container (min-width: 41.75rem) {
+        --columns: 4;
+      }
+
+      @container (min-width: 52.5rem) {
+        --columns: 5;
+      }
+    }
   }
 
   .work-item {

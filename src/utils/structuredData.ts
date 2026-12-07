@@ -3,7 +3,7 @@ import { BRAND_NAME, SITE_DESCRIPTION, SITE_SHORT_NAME, SITE_TITLE, TWITTER_URL 
 
 const absolute = (path: string, site: URL) => new URL(path, site).href;
 
-export function organization(site: URL) {
+function organization(site: URL) {
   return {
     "@type": "Organization",
     "@id": absolute("/#organization", site),
@@ -40,17 +40,19 @@ export function blogPosting(
   site: URL,
   post: { title: string; description: string; url: string; datePublished: string; image: string }
 ) {
+  const url = absolute(post.url, site);
+  const publisher = organization(site);
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    url: absolute(post.url, site),
-    mainEntityOfPage: absolute(post.url, site),
+    url,
+    mainEntityOfPage: url,
     datePublished: post.datePublished,
     image: absolute(post.image, site),
     inLanguage: "ja",
-    author: organization(site),
-    publisher: organization(site),
+    author: publisher,
+    publisher,
   };
 }
