@@ -1,77 +1,85 @@
 ---
-import "../styles/global.css";
-interface Tab {
-  text: string;
-  jaText: string;
-  url: string;
-}
+import { NAV_TABS, type NavSelection } from "../data/navigation";
 
 interface Props {
-  selected: string;
+  selected: NavSelection;
 }
 
-const { selected }: Props = Astro.props;
+const { selected } = Astro.props;
 ---
 
-<section id="wrapper">
+<nav class="tabbar" aria-label="メインメニュー">
   {
-    [
-      { text: "HOME", jaText: "ホーム", url: "/" },
-      { text: "ABOUT", jaText: "班について", url: "/about" },
-      { text: "WORKS", jaText: "作品紹介", url: "/works" },
-      { text: "CHARACTER", jaText: "イメージキャラクター", url: "/character" },
-      { text: "MEMBERS", jaText: "メンバー募集", url: "/members" },
-      { text: "CONTACT", jaText: "お問い合わせ", url: "/contact" },
-      { text: "NEWS", jaText: "お知らせ", url: "/news" },
-    ].map((tab: Tab) => (
-      <div class={selected === tab.text ? "tab selected" : "tab"}>
-        <a href={tab.url}>
-          <h1>{tab.text}</h1>
-          <p class="ja-text">{tab.jaText}</p>
-        </a>
-      </div>
+    NAV_TABS.map((tab) => (
+      <a
+        href={tab.url}
+        class:list={["tab", { selected: selected === tab.text }]}
+        aria-current={selected === tab.text ? "page" : undefined}>
+        <span class="en-text">{tab.text}</span>
+        <span class="ja-text">{tab.jaText}</span>
+      </a>
     ))
   }
-</section>
+</nav>
 
 <style>
-  #wrapper {
+  .tabbar {
     display: flex;
-    justify-content: center;
-    align-items: stretch;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    width: min(100%, 72rem);
-    margin: 0 auto;
-    padding: 0.75rem var(--page-gutter) 0;
-    box-sizing: border-box;
+    justify-content: center;
+    gap: 0.25rem clamp(0.25rem, 1.5vw, 1.5rem);
+    margin-inline: auto;
+    max-width: 1200px;
+  }
 
-    .tab {
-      text-align: center;
-      padding: 0.35rem 0.25rem;
-      min-width: max-content;
+  /* 選択中のタブは、カードと同じく縫い付けた布に見せる (縁の内側を一周する縫い目) */
+  .tab {
+    position: relative;
+    display: block;
+    padding: 0.45em 1em 0.4em;
+    border: 2px solid transparent;
+    border-radius: 1.25rem;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s;
 
-      a {
-        text-decoration: none;
-        color: inherit;
-        display: grid;
-        gap: 0.15rem;
+    &:hover {
+      background-color: rgb(255 255 255 / 0.5);
+    }
+
+    &.selected {
+      background-color: #ffffff;
+      border-color: var(--color-border);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        border: 1.5px dashed var(--color-stitch);
+        border-radius: calc(1.25rem - 5px);
+        pointer-events: none;
       }
     }
+  }
 
-    .selected {
-      border-bottom: 3px solid black;
-    }
+  .en-text {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+  }
 
-    h1 {
-      font-family: "CHI_SavannaG", sans-serif;
-      font-size: clamp(1rem, 0.8rem + 0.5vw, 1.2rem);
-      margin: 0;
-    }
-    .ja-text {
-      font-family: "JK Gothic", sans-serif;
-      font-size: clamp(0.78rem, 0.72rem + 0.25vw, 0.9rem);
-      margin: 0;
-    }
+  .ja-text {
+    display: block;
+    font-family: var(--font-round);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .selected .en-text {
+    color: var(--color-accent);
   }
 </style>

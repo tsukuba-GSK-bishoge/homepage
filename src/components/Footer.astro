@@ -1,30 +1,116 @@
-<footer>
-  <a href="/">&gt;&gt; ホームに戻る</a>
-  <p>© {new Date().getFullYear()} 筑波大学現代視覚文化研究会美少女ゲーム制作班/Philia All Rights Reserved.</p>
+---
+import { SITE_TITLE, TWITTER_ACCOUNT, TWITTER_URL } from "../data/site";
+import XIcon from "./ui/XIcon.astro";
+---
+
+<footer class="footer">
+  <div class="inner">
+    <div class="brand-block">
+      <a class="brand" href="/">
+        <span class="deco" aria-hidden="true">×××</span>-Philia-<span class="deco" aria-hidden="true">×××</span>
+      </a>
+      <p class="org">{SITE_TITLE}</p>
+    </div>
+
+    {/* 問い合わせ先は公式 X の DM だけなので、全ページ共通のフッターに置く */}
+    <div class="contact">
+      <p class="contact-label">お問い合わせ・入班希望は公式XのDMへ</p>
+      <a class="sns stitch-pill" href={TWITTER_URL} target="_blank" rel="noopener noreferrer">
+        <XIcon label="X" class="sns-icon" />{TWITTER_ACCOUNT}
+      </a>
+    </div>
+  </div>
+
+  <p class="copyright">
+    <small>© {new Date().getFullYear()} 筑波大学現代視覚文化研究会美少女ゲーム制作班 / Philia</small>
+  </p>
 </footer>
 
 <style>
-  footer {
-    display: block;
-    background-image: linear-gradient(to right, #fffee0, #ffdaf4, #ebceff);
-    padding: 1rem var(--page-gutter);
-    box-sizing: border-box;
+  .footer {
+    position: relative;
+    /* body (flex column) の中で、コンテンツが少なくても画面下端に寄せる */
+    margin-top: auto;
+    padding: 2.75rem 1.5rem 1.25rem;
+    background-image: var(--gradient-footer);
+  }
 
-    p {
-      width: min(100%, 56rem);
-      margin: 0.75rem auto 0;
-      line-height: 1.6;
+  /* 左にロゴ、右に問い合わせ先。狭い画面では縦に並べて中央揃え */
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.75rem 2rem;
+    margin-inline: auto;
+    max-width: var(--content-width);
+
+    @media screen and (max-width: 767.98px) {
+      flex-direction: column;
+      text-align: center;
     }
+  }
 
-    a {
-      display: block;
-      font-size: 1em;
-      text-decoration: none;
-      transition: 0.25s all;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: min(1.6rem, 7vw);
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .deco {
+    color: #ffffff;
+    font-size: 0.8em;
+  }
+
+  .org {
+    margin: 0.4rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+
+    @media screen and (max-width: 767.98px) {
+      align-items: center;
     }
+  }
 
-    a:hover {
-      transform: scale(1.1);
+  .contact-label {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .sns {
+    font-size: 0.9rem;
+  }
+
+  /* X のロゴは字面が小さく見えるため、文字より一回り大きくする */
+  .sns :global(.sns-icon) {
+    font-size: 1.3em;
+  }
+
+  .copyright {
+    margin: 2rem auto 0;
+    padding-top: 1rem;
+    max-width: var(--content-width);
+    border-top: 1px solid rgb(255 255 255 / 0.8);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    text-align: center;
+
+    small {
+      font-size: 0.75rem;
     }
   }
 </style>

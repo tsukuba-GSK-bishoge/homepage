@@ -1,164 +1,190 @@
 ---
-interface Tab {
-  text: string;
-  jaText: string;
-  url: string;
-}
+import { NAV_TABS, type NavSelection } from "../data/navigation";
 
 interface Props {
-  selected: string;
+  selected: NavSelection;
 }
 
-const { selected }: Props = Astro.props;
+const { selected } = Astro.props;
 ---
 
-<div id="menu">
-  <button id="button" type="button">
-    <div id="hamburger-wrapper">
+<nav class="hamburger-menu" aria-label="メインメニュー">
+  <button
+    class="toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="hamburger-menu-list"
+    aria-label="メニューを開く">
+    <span class="icon" aria-hidden="true">
       <span class="line"></span>
       <span class="line"></span>
       <span class="line"></span>
-    </div>
+    </span>
   </button>
-  <div id="list">
-    {
-      [
-        { text: "HOME", jaText: "ホーム", url: "/" },
-        { text: "ABOUT", jaText: "班について", url: "/about" },
-        { text: "WORKS", jaText: "作品紹介", url: "/works" },
-        { text: "CHARACTER", jaText: "イメージキャラクター", url: "/character" },
-        { text: "MEMBERS", jaText: "メンバー募集", url: "/members" },
-        { text: "CONTACT", jaText: "お問い合わせ", url: "/contact" },
-        { text: "NEWS", jaText: "お知らせ", url: "/news" },
-      ].map((tab: Tab) => (
-        <div class={selected === tab.text ? "tab selected" : "tab"}>
-          <a href={tab.url}>
-            <h1>{tab.text}</h1>
-            <p class="ja-text">{tab.jaText}</p>
+  <div class="list" id="hamburger-menu-list">
+    <div class="list-inner">
+      {
+        NAV_TABS.map((tab) => (
+          <a
+            href={tab.url}
+            class:list={["tab", { selected: selected === tab.text }]}
+            aria-current={selected === tab.text ? "page" : undefined}>
+            <span class="en-text">{tab.text}</span>
+            <span class="ja-text">{tab.jaText}</span>
           </a>
-        </div>
-      ))
-    }
+        ))
+      }
+    </div>
   </div>
-</div>
+</nav>
 
 <style>
-  #menu {
-    width: min(100%, 32rem);
-    margin: 0 auto;
-  }
-
-  #button {
+  /* フェルトのまるいボタン */
+  .toggle {
     display: block;
-    width: clamp(3.5rem, 14vw, 5rem);
-    height: clamp(3.5rem, 14vw, 5rem);
-    background-color: rgba(0, 0, 0, 0);
-    border: none;
-    padding: 0.5rem;
+    margin-inline: auto;
+    padding: 0.9rem;
+    width: 3.75rem;
+    height: 3.75rem;
+    background-color: #ffffff;
+    border: 2px solid var(--color-border);
+    border-radius: 50%;
     cursor: pointer;
-    margin-left: auto;
   }
 
-  #hamburger-wrapper {
+  .icon {
     position: relative;
+    display: block;
     width: 100%;
     height: 100%;
-    padding: 0;
+  }
 
-    span {
-      position: absolute;
-      display: block;
-      background-color: #ffffff;
-      height: 2px;
-      width: 100%;
-      transition:
-        top 300ms ease,
-        opacity 300ms ease,
-        transform 300ms ease;
-    }
+  .line {
+    position: absolute;
+    left: 15%;
+    display: block;
+    width: 70%;
+    height: 3px;
+    border-radius: 3px;
+    background-color: var(--color-theme);
+    transition:
+      top 300ms ease,
+      opacity 300ms ease,
+      transform 300ms ease;
 
-    span:nth-child(1) {
-      top: 30%;
+    &:nth-child(1) {
+      top: 25%;
     }
-    span:nth-child(2) {
-      top: 50%;
+    &:nth-child(2) {
+      top: calc(50% - 1.5px);
     }
-    span:nth-child(3) {
-      top: 70%;
+    &:nth-child(3) {
+      top: calc(75% - 3px);
     }
+  }
 
-    &.open span:nth-child(1) {
-      top: 50%;
-      transform: rotate(30deg);
+  .hamburger-menu.open .line {
+    top: calc(50% - 1.5px);
+
+    &:nth-child(1) {
+      transform: rotate(45deg);
     }
-    &.open span:nth-child(2) {
+    &:nth-child(2) {
       opacity: 0;
-      top: 50%;
     }
-    &.open span:nth-child(3) {
-      top: 50%;
-      transform: rotate(-30deg);
+    &:nth-child(3) {
+      transform: rotate(-45deg);
     }
   }
 
-  #list {
-    height: 0;
+  /* height: auto はトランジションできないため、grid-template-rows で開閉アニメーションさせる */
+  .list {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 300ms ease,
+      visibility 300ms;
+  }
+
+  .hamburger-menu.open .list {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .list-inner {
+    display: grid;
+    gap: 0.5rem;
     overflow: hidden;
-    transition: height 300ms ease;
   }
 
-  #list.open {
-    height: auto; /* Alternatively adjust with specific height to prevent jumps */
-    overflow: visible; /* Allow contents to be visible */
+  .hamburger-menu.open .list-inner {
+    padding-top: 1rem;
   }
 
   .tab {
-    padding: 0.9rem 1rem;
-    background-image: linear-gradient(to right, #ebceff, #ffdaf4, #fffee0);
+    position: relative;
     display: flex;
-    justify-content: center;
-    border-top: 1px solid rgba(15, 20, 25, 0.08);
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.7rem 1.25rem;
+    background-color: rgb(255 255 255 / 0.75);
+    border: 2px solid transparent;
+    border-radius: 1.25rem;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
 
-    a {
-      text-decoration: none;
-      color: inherit;
-      display: grid;
-      gap: 0.15rem;
-      width: 100%;
-    }
+    &.selected {
+      background-color: #ffffff;
+      border-color: var(--color-border);
 
-    h1 {
-      margin: 0;
-      font-size: clamp(1rem, 0.8rem + 0.8vw, 1.25rem);
-    }
+      /* カードと同じ、縁の内側を一周する縫い目 */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        border: 1.5px dashed var(--color-stitch);
+        border-radius: calc(1.25rem - 6px);
+        pointer-events: none;
+      }
 
-    p {
-      margin: 0;
+      .en-text {
+        color: var(--color-accent);
+      }
     }
   }
-  .tab.selected {
+
+  .en-text {
+    font-size: 1.5rem;
+    font-weight: bold;
   }
+
   .ja-text {
-    font-family: "JK Gothic", sans-serif;
-    font-size: clamp(0.8rem, 0.72rem + 0.35vw, 0.95rem);
-    margin: 0;
+    font-family: var(--font-round);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
   }
 </style>
 
 <script>
-  let isOpen = false;
-  const hamburgerButton = document.querySelector("#button");
-  const hamburgerWrapper = document.querySelector("#hamburger-wrapper");
-  const list = document.querySelector("#list");
+  const menu = document.querySelector<HTMLElement>(".hamburger-menu");
+  const toggle = menu?.querySelector<HTMLButtonElement>(".toggle");
 
-  hamburgerButton?.addEventListener("click", () => {
-    isOpen = !isOpen;
-    if (isOpen) {
-      list?.classList.add("open");
-      hamburgerWrapper?.classList.add("open");
-    } else {
-      list?.classList.remove("open");
-      hamburgerWrapper?.classList.remove("open");
+  const setOpen = (isOpen: boolean) => {
+    menu?.classList.toggle("open", isOpen);
+    toggle?.setAttribute("aria-expanded", String(isOpen));
+    toggle?.setAttribute("aria-label", isOpen ? "メニューを閉じる" : "メニューを開く");
+  };
+
+  toggle?.addEventListener("click", () => setOpen(!menu?.classList.contains("open")));
+
+  // Esc キーで閉じ、フォーカスをボタンに戻す
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu?.classList.contains("open")) {
+      setOpen(false);
+      toggle?.focus();
     }
   });
 </script>

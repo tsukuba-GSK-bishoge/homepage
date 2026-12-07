@@ -1,32 +1,31 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import Pink from "../components/utils/Pink.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import Accent from "../components/ui/Accent.astro";
+import LinkButton from "../components/ui/LinkButton.astro";
 import { Image } from "astro:assets";
 import bishogechanSorry from "../assets/bishogechan-sorry.webp";
+import { SITE_TITLE } from "../data/site";
 ---
 
-<Layout>
-  <Header selected="" />
-  <main>
-    <h2>404 Not Found</h2>
-    <p>
-      ごめんね。
-      <Pink>存在しないページ</Pink>だよ。
-    </p>
-    <Image src={bishogechanSorry} alt="ごめんねするびしょげちゃん" width="400" />
-  </main>
-  <Footer />
-</Layout>
+<PageLayout
+  selected=""
+  heading={{ en: "404", ja: "Not Found" }}
+  title={`ページが見つかりません | ${SITE_TITLE}`}
+  noindex>
+  <div class="not-found">
+    <p>ごめんね。<Accent>存在しないページ</Accent>だよ。</p>
+    <Image src={bishogechanSorry} alt="ごめんねするびしょげちゃん" class="sorry" width={320} densities={[1, 2]} />
+    <LinkButton href="/">ホームに戻る</LinkButton>
+  </div>
+</PageLayout>
 
 <style>
-  main {
-    color: #0f1419;
-    font-family: sans-serif;
-    padding: 4rem;
-    @media screen and (max-width: 768px) {
-      padding: 1rem;
-    }
+  .not-found {
+    text-align: center;
+  }
+
+  .sorry {
+    display: block;
+    margin: 2rem auto;
   }
 </style>

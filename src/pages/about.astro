@@ -1,87 +1,265 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import PageLayout from "../layouts/PageLayout.astro";
+import Section from "../components/ui/Section.astro";
+import Card from "../components/ui/Card.astro";
+import Accent from "../components/ui/Accent.astro";
+import ContactCta from "../components/ContactCta.astro";
+import { Image } from "astro:assets";
+import bishogechan from "../assets/bishogechan.webp";
+
+const steps = [
+  { label: "企画書", text: "を班長に提出" },
+  { label: "企画会議", text: "に出席" },
+  { label: "企画発表会", text: "にてプレゼン" },
+];
 ---
 
-<Layout>
-  <Header selected="ABOUT" />
-  <main>
-    <h1>ABOUT</h1>
-    <h3>美少女ゲーム制作班「<span>Philia</span>」とは</h3>
-    <p>
-      現代視覚文化研究会美少女ゲーム制作班では、<br />主に<span>ノベルゲーム（美少女ゲーム/ＰＣゲーム）</span
-      >の制作を行っています。<br />企画、シナリオ、原画、スクリプトなどの役職に分かれながらチームで作品を制作し、<br
-      />夏/冬に開催される<span>コミックマーケット</span>や<span>コミティア</span
-      >などの同人誌即売会で作品を頒布することが目標です。<br /><span>新入生</span>のほか<span>上級生</span
-      >の新規加入も募集中です。ぜひ新歓・見学などお越しください！
+<PageLayout
+  selected="ABOUT"
+  description="美少女ゲーム制作班「Philia」の活動内容・活動場所・企画の立て方と、企画者・シナリオ・原画・スクリプト・広報・制作進行の各役職を紹介します。">
+  <Section en="CONCEPT" title="美少女ゲーム制作班「Philia」とは">
+    <p class="lead">
+      現代視覚文化研究会美少女ゲーム制作班では、主に<Accent>ノベルゲーム（美少女ゲーム/ＰＣゲーム）</Accent
+      >の制作を行っています。企画、シナリオ、原画、スクリプトなどの役職に分かれながらチームで作品を制作し、夏/冬に開催される<Accent
+        >コミックマーケット</Accent
+      >や<Accent>コミティア</Accent>などの同人誌即売会で作品を頒布することが目標です。<Accent>新入生</Accent
+      >のほか<Accent>上級生</Accent>の新規加入も募集中です。ぜひ新歓・見学などお越しください！
     </p>
-    <h4>活動場所</h4>
-    <p><span>・筑波大学文化系サークル館2F BOX（週によって変更することもあります）</span></p>
-    <h4>活動曜日</h4>
-    <p><span>・木曜日</span></p>
-    <h3>企画の立て方</h3>
-    <p>
-      新規ゲーム制作企画を立てたい者（<span>企画者</span>）は、年に二回（春/秋）行われる<span>企画発表会</span
-      >にてプレゼンを行い、<br />制作に必要な人員を募集することができます。
+
+    <dl class="info">
+      <Card class="info-item">
+        <dt>活動場所</dt>
+        <dd>筑波大学文化系サークル館2F BOX<small>（週によって変更することもあります）</small></dd>
+      </Card>
+      <Card class="info-item">
+        <dt>活動曜日</dt>
+        <dd>木曜日</dd>
+      </Card>
+    </dl>
+  </Section>
+
+  <Section en="PLANNING" title="企画の立て方">
+    <p class="lead">
+      新規ゲーム制作企画を立てたい者（<Accent>企画者</Accent>）は、年に二回（春/秋）行われる<Accent>企画発表会</Accent
+      >にてプレゼンを行い、制作に必要な人員を募集することができます。
     </p>
-    <p>①<span>企画書</span>を班長に提出</p>
-    <p>②<span>企画会議</span>に出席</p>
-    <p>③<span>企画発表会</span>にてプレゼン</p>
-    <h3>各役職について</h3>
-    <p><span>企画発表会</span>を見た後に希望の作品、役職の志望をすることができます。</p>
-    <h4>企画者（ライン長）</h4>
-    <p>
-      ライン長は作品の<span>企画者</span>です。<span>ライン全体の指揮</span>をとる他、各役職への<span
-        >素材の発注や、作業・演出</span
-      >などの指示を行います。その作品を担う<span>一番の責任者</span>でもあります。
-    </p>
-    <h4>シナリオライター</h4>
-    作品の要となる<span>ストーリー</span>を作り上げ、シナリオに落とし込む役職です。<br />役職の特性上、<span
-      >ライン長</span
-    >を兼ねることも多いです。<br
-    />現美少女ゲーム制作班では、純愛、ファンタジーから、電波、鬱、ＢＬなど様々なジャンルの作品が執筆されています。
-    <h4>原画</h4>
-    <p>
-      作品の顔となるキャラクターの<span>立ち絵やイベントCG</span
-      >を作成しています。キャラクターデザイン、キービジュアルなども原画が制作します。
-    </p>
-    <h4>スクリプト</h4>
-    <p>
-      <span>シナリオやイラスト、音楽など</span>の素材を<span>ゲーム内に実装すること</span
-      >が仕事です。現在美少女ゲーム制作班では<span></span>ティラノスクリプトを用いた制作を行っています。
-    </p>
-    <h4>広報</h4>
-    <p>
-      2025年春から新しく加わった役職です。<span>Webサイト制作</span>や、<span>X(旧Twitter)の運用</span
-      >を担当しています。
-    </p>
-    <h4>制作進行</h4>
-    <p>
-      2025年春から新しく加わった役職です。各ライン間の<span>スケジュール管理</span>や、<span>企画発表会</span
-      >などの催し物の運営をしています。
-    </p>
-    <h3>入班に興味を持った方は美少女ゲーム制作班公式X(旧Twitter)のDMか、こちらのメールアドレスまでご連絡ください！</h3>
-    <a href="https://x.com/tsukuba_bishojo">公式X(旧Twitter)はこちら</a>
-  </main>
-  <Footer />
-</Layout>
+
+    <ol class="steps">
+      {
+        steps.map((step, index) => (
+          <Card as="li" class="step">
+            <span class="step-number">STEP {index + 1}</span>
+            <p>{[<Accent>{step.label}</Accent>, step.text]}</p>
+          </Card>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section en="ROLES" title="各役職について">
+    <p class="lead"><Accent>企画発表会</Accent>を見た後に希望の作品、役職の志望をすることができます。</p>
+
+    <div class="roles">
+      <Card as="article" class="role">
+        <h3>企画者（ライン長）</h3>
+        <p>
+          ライン長は作品の<Accent>企画者</Accent>です。<Accent>ライン全体の指揮</Accent>をとる他、各役職への<Accent
+            >素材の発注や、作業・演出</Accent
+          >などの指示を行います。その作品を担う<Accent>一番の責任者</Accent>でもあります。
+        </p>
+      </Card>
+      <Card as="article" class="role">
+        <h3>シナリオライター</h3>
+        <p>
+          作品の要となる<Accent>ストーリー</Accent>を作り上げ、シナリオに落とし込む役職です。役職の特性上、<Accent
+            >ライン長</Accent
+          >を兼ねることも多いです。現美少女ゲーム制作班では、純愛、ファンタジーから、電波、鬱、ＢＬなど様々なジャンルの作品が執筆されています。
+        </p>
+      </Card>
+      <Card as="article" class="role">
+        <h3>原画</h3>
+        <p>
+          作品の顔となるキャラクターの<Accent>立ち絵やイベントCG</Accent
+          >を作成しています。キャラクターデザイン、キービジュアルなども原画が制作します。
+        </p>
+      </Card>
+      <Card as="article" class="role">
+        <h3>スクリプト</h3>
+        <p>
+          <Accent>シナリオやイラスト、音楽など</Accent>の素材を<Accent>ゲーム内に実装すること</Accent
+          >が仕事です。現在美少女ゲーム制作班ではティラノスクリプトを用いた制作を行っています。
+        </p>
+      </Card>
+      <Card as="article" class="role">
+        <h3>広報</h3>
+        <p>
+          2025年春から新しく加わった役職です。<Accent>Webサイト制作</Accent>や、<Accent>X(旧Twitter)の運用</Accent
+          >を担当しています。
+        </p>
+      </Card>
+      <Card as="article" class="role">
+        <h3>制作進行</h3>
+        <p>
+          2025年春から新しく加わった役職です。各ライン間の<Accent>スケジュール管理</Accent>や、<Accent
+            >企画発表会</Accent
+          >などの催し物の運営をしています。
+        </p>
+      </Card>
+    </div>
+  </Section>
+
+  <Section en="CHARACTER" title="イメージキャラクター" id="character">
+    <Card as="article" class="character">
+      <Image
+        src={bishogechan}
+        alt="びしょげちゃんの全身イラスト"
+        class="character-image"
+        widths={[240, 480]}
+        sizes="(max-width: 767.98px) 200px, 240px"
+      />
+      <div>
+        <p class="character-en" aria-hidden="true">BISHOGE-CHAN</p>
+        <h3 class="character-name">びしょげちゃん</h3>
+        <p class="character-text">美少女ゲーム制作班「Philia」の公式イメージキャラクターです。</p>
+      </div>
+    </Card>
+  </Section>
+
+  <Section en="JOIN US" title="入班に興味を持った方へ">
+    <ContactCta message="入班希望・ご質問は、公式X(旧Twitter)のDMまでお気軽にどうぞ！" />
+  </Section>
+</PageLayout>
 
 <style>
-  h1 {
-    font-family: "CHI_SavannaG";
-  }
-  main {
-    color: #0f1419;
-    text-align: left;
-    font-family: sans-serif;
-    padding: 4rem;
-    @media screen and (max-width: 768px) {
-      padding: 1rem;
+  /* イメージキャラクター: 左に全身の立ち絵、右に名前と説明。狭い画面では縦に並べる */
+  .character {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 2rem 2.5rem;
+
+    @media screen and (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 1.25rem;
+      padding: 1.75rem 1.25rem;
     }
   }
 
-  span {
-    color: #e761a4;
+  .character-image {
+    display: block;
+    width: 240px;
+    height: auto;
+
+    @media screen and (max-width: 767.98px) {
+      width: 200px;
+    }
+  }
+
+  .character-en {
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+  }
+
+  .character-name {
+    margin: 0.25rem 0 1rem;
+    font-family: var(--font-round);
+    font-size: min(1.8rem, 7vw);
+    font-weight: 700;
+  }
+
+  .character-text {
+    margin: 0;
+  }
+
+  .lead {
+    margin: 0 0 2rem;
+  }
+
+  .info {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.25rem;
+    margin: 0;
+
+    @media screen and (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+    }
+
+    dt {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--color-accent);
+    }
+
+    dd {
+      margin: 0.25rem 0 0;
+      font-family: var(--font-round);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    small {
+      display: block;
+      font-family: var(--font-base);
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media screen and (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+    }
+
+    p {
+      margin: 0.5rem 0 0;
+      font-family: var(--font-round);
+      font-size: 1.1rem;
+    }
+  }
+
+  .step-number {
+    display: inline-block;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 0.15em;
+  }
+
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+
+    @media screen and (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+    }
+
+    h3 {
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--patch-edge, var(--color-border));
+      font-family: var(--font-round);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+    }
   }
 </style>

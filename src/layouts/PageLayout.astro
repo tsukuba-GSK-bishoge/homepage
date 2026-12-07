@@ -1,0 +1,56 @@
+---
+import Layout, { type Props as LayoutProps } from "./Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PageTitle from "../components/ui/PageTitle.astro";
+import { NAV_TABS, type NavSelection } from "../data/navigation";
+import { SITE_TITLE } from "../data/site";
+
+interface Props extends LayoutProps {
+  selected: NavSelection;
+  /**
+   * ページ冒頭の大見出し。省略時はナビゲーションのタブ (例: MEMBERS / メンバー募集) から作る。
+   * false を渡すと表示しない (ホームなど)
+   */
+  heading?: { en: string; ja?: string; as?: "h1" | "h2" } | false;
+  /** 省略時はナビゲーションのタブ名から「お問い合わせ | サイト名」の形で作る */
+  title?: string;
+}
+
+const { selected, title, heading: _heading, ...layoutProps }: Props = Astro.props;
+
+const tab = NAV_TABS.find((tab) => tab.text === selected);
+const isHome = tab?.text === "HOME";
+const heading = Astro.props.heading ?? (tab && !isHome ? { en: tab.text, ja: tab.jaText } : false);
+const pageTitle = title ?? (tab && !isHome ? `${tab.jaText} | ${SITE_TITLE}` : SITE_TITLE);
+---
+
+<Layout {...layoutProps} title={pageTitle}>
+  <Header selected={selected} />
+  <slot name="before-main" />
+  <main class="page-main">
+    {heading && <PageTitle en={heading.en} ja={heading.ja} as={heading.as} />}
+    <slot />
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .page-main {
+    /* 横に広がりすぎないよう、本文は一定幅で中央に置く */
+    margin-inline: auto;
+    padding: 4rem 1.5rem 6rem;
+    width: 100%;
+    max-width: calc(var(--content-width) + 3rem);
+    line-height: 1.9;
+
+    @media screen and (max-width: 767.98px) {
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    :global(a:not([class])) {
+      color: var(--color-accent);
+      text-underline-offset: 0.2em;
+    }
+  }
+</style>

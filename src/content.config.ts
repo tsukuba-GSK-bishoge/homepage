@@ -1,4 +1,5 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 const works = defineCollection({
@@ -6,15 +7,20 @@ const works = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** ブラウザで遊べる作品の URL (例: /works/{slug}/play/)。指定すると「ブラウザで遊ぶ」ボタンが表示される */
+    play: z.string().optional(),
   }),
 });
 
-const news = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "src/contents/news/" }),
+const blog = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "src/contents/blog/" }),
   schema: z.object({
-    date: z.string(),
+    title: z.string(),
+    /** 一覧ページの概要文と、meta description / OGP の説明文に使う */
     description: z.string(),
+    // 並び替えのため、YYYY/MM/DD 形式 (ゼロ埋め) に限定する
+    date: z.string().regex(/^\d{4}\/\d{2}\/\d{2}$/, "date は YYYY/MM/DD 形式で書いてください"),
   }),
 });
 
-export const collections = { works, news };
+export const collections = { works, blog };

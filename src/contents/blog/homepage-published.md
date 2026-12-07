@@ -1,6 +1,7 @@
 ---
+title: ホームページを公開しました
+description: 美少女ゲーム制作班の公式ホームページを公開しました。開発に使った Astro や Markdown での記事の書き方についても紹介します。
 date: 2025/04/27
-description: ホームページを公開しました
 ---
 
 ホームページを作成、公開しました。
@@ -37,7 +38,7 @@ _斜体_
 
 複数行コードは、
 
-```
+```c
 int main(void){
   printf("Hello, World!\n");
   return 0;
