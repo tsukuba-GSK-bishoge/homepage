@@ -1,4 +1,4 @@
-export interface NavTab {
+interface NavTab {
   text: string;
   jaText: string;
   url: string;

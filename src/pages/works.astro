@@ -2,9 +2,9 @@
 import PageLayout from "../layouts/PageLayout.astro";
 import WorkThumbnail from "../components/WorkThumbnail.astro";
 import Accent from "../components/ui/Accent.astro";
-import { getCollection } from "astro:content";
+import { getSortedWorks } from "../utils/works";
 
-const works = await getCollection("works");
+const works = await getSortedWorks();
 ---
 
 <PageLayout selected="WORKS" description="美少女ゲーム制作班「Philia」で制作したノベルゲーム作品を紹介します。">

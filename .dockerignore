@@ -1,0 +1,8 @@
+# イメージのビルドに不要なもの (コンテナ内で npm ci / npm run build し直す)
+node_modules/
+dist/
+.astro/
+.git/
+.direnv/
+.eslintcache
+tmp/

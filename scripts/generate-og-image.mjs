@@ -1,30 +1,27 @@
 // OGP 画像 (public/og-image.jpg) を生成するスクリプト。
-// ロゴ (public/og-image.webp, 白背景) を中央に置き、上下にヘッダーと同じグラデーションの帯を付けた 1200x630 の JPEG にする。
-// 1200x630 (1.91:1) は Facebook / X / LINE などで切り抜かれにくい推奨サイズ。
+// ロゴ (src/assets/og-image-logo.webp, 白背景) を中央に置き、上下にヘッダーと同じグラデーションの帯を付けた 1200x630 の JPEG にする。
 //
 // 使い方: node scripts/generate-og-image.mjs
 import sharp from "sharp";
 import { fileURLToPath } from "node:url";
+import { BRAND_COLORS, OG_IMAGE_HEIGHT as HEIGHT, OG_IMAGE_WIDTH as WIDTH } from "../src/data/site.ts";
 
-const WIDTH = 1200;
-const HEIGHT = 630;
 const LOGO_WIDTH = 820;
 const BAND = 28;
 
-const root = new URL("../public/", import.meta.url);
-const logoPath = fileURLToPath(new URL("og-image.webp", root));
-const outputPath = fileURLToPath(new URL("og-image.jpg", root));
+const logoPath = fileURLToPath(new URL("../src/assets/og-image-logo.webp", import.meta.url));
+const outputPath = fileURLToPath(new URL("../public/og-image.jpg", import.meta.url));
 
 // global.css の --site-gradient と同じ配色
 const background = Buffer.from(`
 <svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f6cadd" />
-      <stop offset="1" stop-color="#ffdcca" />
+      <stop offset="0" stop-color="${BRAND_COLORS.pink}" />
+      <stop offset="1" stop-color="${BRAND_COLORS.gradientEnd}" />
     </linearGradient>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff" />
+  <rect width="100%" height="100%" fill="${BRAND_COLORS.card}" />
   <rect width="100%" height="${BAND}" fill="url(#g)" />
   <rect y="${HEIGHT - BAND}" width="100%" height="${BAND}" fill="url(#g)" />
 </svg>`);

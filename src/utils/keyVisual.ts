@@ -7,12 +7,17 @@ const keyVisuals = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/works/*/keyvisual.{jpeg,jpg,png,gif,webp}"
 );
 
-/** `src/assets/works/{slug}/keyvisual.{拡張子}` を拡張子を問わず読み込む */
-export function loadKeyVisual(slug: string): Promise<{ default: ImageMetadata }> {
+/** `src/assets/works/{slug}/keyvisual.{拡張子}` の、プロジェクトのルートからのパス (例: /src/assets/works/foo/keyvisual.webp) */
+export function keyVisualPath(slug: string): string {
   const prefix = `/src/assets/works/${slug}/keyvisual.`;
   const path = Object.keys(keyVisuals).find((key) => key.startsWith(prefix));
   if (!path) {
     throw new Error(`Key visual for "${slug}" does not exist: expected "${prefix}{jpeg,jpg,png,gif,webp}"`);
   }
-  return keyVisuals[path]();
+  return path;
+}
+
+/** `src/assets/works/{slug}/keyvisual.{拡張子}` を拡張子を問わず読み込む */
+export function loadKeyVisual(slug: string): Promise<{ default: ImageMetadata }> {
+  return keyVisuals[keyVisualPath(slug)]();
 }

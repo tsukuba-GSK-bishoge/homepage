@@ -8,7 +8,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { preview } from "astro";
 import sharp from "sharp";
-import { PAGE_OG_IMAGES, PAGE_OG_WIDTH as WIDTH, PAGE_OG_HEIGHT as HEIGHT } from "../src/utils/pageOgImage.ts";
+import { OG_IMAGE_WIDTH as WIDTH, OG_IMAGE_HEIGHT as HEIGHT } from "../src/data/site.ts";
+import { PAGE_OG_IMAGES } from "../src/utils/pageOgImage.ts";
 
 const SCALE = 2;
 const TIMEOUT_MS = 10_000;
@@ -51,7 +52,7 @@ function findChromeTarget(profileDir) {
       const targets = await response.json();
       return targets.find((target) => target.type === "page")?.webSocketDebuggerUrl;
     } catch {
-      // Chrome can start listening after the port file is created.
+      // ポートのファイルが作られてから Chrome が接続を受け付けるまで、少し時間がかかることがある
       return undefined;
     }
   }, "Chrome の撮影用タブに接続できませんでした。");
@@ -172,7 +173,7 @@ try {
     await capturePage(cdp, `http://127.0.0.1:${server.port}${route}`, stagedFile);
   }
 
-  // Keep the previous images if any page fails to capture.
+  // 1 ページでも撮影に失敗したら、以前の画像を残す (全ページ撮れてから差し替える)
   for (const [route, image] of Object.entries(PAGE_OG_IMAGES)) {
     const outputFile = path.join(root, "public", image);
     await mkdir(path.dirname(outputFile), { recursive: true });

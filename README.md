@@ -9,10 +9,12 @@
 [Astro](https://astro.build/) で開発されています。コード品質のために以下を導入しています。
 
 - **[`@astrojs/check`](https://github.com/withastro/language-tools)** — Astro / TypeScript の型チェックを行います。
-- **[ESLint](https://eslint.org/)** — JavaScript のソースコード上の問題を発見・修正します。
+- **[ESLint](https://eslint.org/)** — `.astro` / TypeScript / JavaScript のソースコード上の問題を発見・修正します。
 - **[Prettier](https://prettier.io/)** — ソースコードのフォーマットを統一します。
 
 ## セットアップ
+
+Node.js 24 以上が必要です (開発・CI・本番のバージョンは `.node-version` に揃えています。Nix を使う場合は `nix develop` で用意されます)。
 
 ```bash
 git clone --recurse-submodules https://github.com/tsukuba-GSK-bishoge/homepage.git
@@ -56,7 +58,7 @@ npm run check
 
 ### CI（継続的インテグレーション）
 
-`master` ブランチへの Pull Request 時に型チェック・ESLint・Prettier によるチェックが自動で走ります。チェックを通過しないと PR をマージできません。
+`master` ブランチへの Pull Request 時に型チェック・ESLint・Prettier によるチェックとビルドが自動で走ります。チェックを通過しないと PR をマージできません。
 
 以下のコマンドを実行することで、手元でも事前に確認できます。
 
@@ -75,7 +77,7 @@ npm run format
 
 ### CD（継続的デプロイ）
 
-`master` ブランチへのマージ時に自動でデプロイされます。Docker イメージ（Node ビルダー → Nginx）をビルドして GHCR に push し、さくらインターネット VPS 上の [Portainer](https://www.portainer.io/) 経由で反映されます。
+`master` ブランチへのマージ時に自動でデプロイされます。Docker イメージ（`release/Dockerfile`。Node 24 でビルド → nginx の安定版で配信）をビルドして GHCR に push し、さくらインターネット VPS 上の [Portainer](https://www.portainer.io/) 経由で反映されます。
 
 ## ディレクトリ構成
 
@@ -84,11 +86,12 @@ src/
 ├── assets/            # 画像 (ビルド時に最適化される)
 ├── components/
 │   ├── ui/            # PageTitle / Section / Card / LinkButton / Accent などのデザイン部品
-│   └── ...            # Header / Footer / SiteNavigation / WorkThumbnail
+│   └── ...            # Header / Footer / SiteNavigation / ContactCta / ContentArticle / WorkThumbnail など
 ├── contents/          # Markdown で書くコンテンツ (blog, works)
 ├── data/
 │   ├── navigation.ts  # ナビゲーションのタブ定義 (SiteNavigation・PageLayout で共有)
-│   └── site.ts        # サイト名・説明文・SNS アカウント・既定の OGP 画像などの定数
+│   └── site.ts        # サイト名・説明文・基本色・SNS アカウント・OGP 画像の大きさなどの定数
+├── integrations/      # ビルド後に、サブモジュールの不要なファイル (.git や使わないフォント) を dist から取り除く
 ├── layouts/
 │   ├── Layout.astro      # HTML の外枠。<head> (SEO・OGP・アイコン・構造化データ) を管理
 │   └── PageLayout.astro  # 通常ページ用。Header + ページタイトル + <main> + Footer
@@ -96,7 +99,7 @@ src/
 ├── styles/
 │   ├── global.css     # 全ページ共通のスタイル・フォント・CSS 変数 (色・グラデーション・フォント・幅)
 │   └── markdown.css   # Markdown 本文 (ブログ・作品ページ) のスタイル
-└── utils/             # ブログ記事の並び替え、キービジュアルの読み込み、構造化データの生成
+└── utils/             # ブログ記事・作品の並び替えと URL、キービジュアルの読み込み、OGP 画像・構造化データの生成
 scripts/
 ├── optimize-images.mjs    # 大きすぎる画像の縮小 (npm run optimize:images)
 ├── capture-page-ogp.mjs   # 固定ページの OGP 用スクリーンショットの撮影
@@ -118,11 +121,14 @@ scripts/
   | `Card`       | 角丸・白地に縫い目のカード。`class` を渡すと padding などを上書きできる。  |
   | `LinkButton` | 白地のピル型リンク。ホバーで淡いピンクになり、外部リンクは新しいタブで開く |
   | `Accent`     | 本文中の強調 (ピンクのマーカー)                                            |
+  | `XIcon`      | X のロゴ (文字色・文字サイズに合わせて表示)                                |
+
+  問い合わせ先 (公式 X の DM) の案内は `src/components/ContactCta.astro` にまとめています。縫い目だけを付けたい場合は、グローバルの `stitched` クラスを使います (`--stitch-radius` で角丸を指定)。
 
 - **本文は左揃え**: 長い文章を中央揃えにすると読みにくいため、中央揃えは見出し・ボタン・ヘッダーなどに使います。本文中に `<br />` で改行位置を固定するのも避けてください (画面幅によって不自然な折り返しになります)。
-- **CSS 変数を使う**: 色・グラデーション・フォント・本文幅は `src/styles/global.css` の変数 (`--color-accent`, `--site-gradient`, `--font-display`, `--content-width` など) を使ってください。
+- **CSS 変数を使う**: 色・グラデーション・フォント・本文幅は `src/styles/global.css` の変数 (`--color-accent`, `--site-gradient`, `--font-display`, `--content-width` など) を使ってください。色を変える場合は、OGP 画像の生成などに使う `src/data/site.ts` の `BRAND_COLORS` も揃えてください。
 - スタイルは各 `.astro` ファイルの `<style>` (スコープ付き) に書きます。`<style is:global>` は他のページに影響しやすいので避けてください。Markdown から生成される要素にはスコープが効かないため、本文のスタイルは `src/styles/markdown.css` (`.markdown` クラス配下) にまとめています。
-- レスポンシブのブレークポイントは `768px` です (`max-width: 767.98px` がモバイル。これ未満でハンバーガーメニューに切り替わります)。
+- レスポンシブのブレークポイントは `768px` です。モバイルは `@media (max-width: 767.98px)`、PC は `@media (min-width: 768px)` と書きます (この幅未満でハンバーガーメニューに切り替わります)。
 - サイト内リンクは **末尾スラッシュ付き** (`/about/`) で書いてください (`astro.config.mjs` の `trailingSlash: "always"`)。スラッシュなしだと nginx でのリダイレクトが 1 回余分に発生します。
 
 ## SEO・meta タグ
@@ -131,7 +137,7 @@ scripts/
 
 | props           | 内容                                                                                             |
 | --------------- | ------------------------------------------------------------------------------------------------ |
-| `title`         | `<title>` と `og:title`。`PageLayout` では省略するとタブ名から「お問い合わせ \| サイト名」になる |
+| `title`         | `<title>` と `og:title`。`PageLayout` では省略するとタブ名から「班について \| サイト名」になる   |
 | `description`   | meta description と `og:description`。**ページごとに固有の文 (120 文字程度まで)** を書く         |
 | `ogImage`       | シェア時の画像 (`src` / `width` / `height` / `alt`)。省略時はスクリーンショットか共通画像 (下記) |
 | `ogType`        | `website` (既定) / `article` (ブログ記事・作品ページ)                                            |
@@ -142,7 +148,7 @@ scripts/
 - **OGP 画像** (SNS でシェアされたときの画像、1200×630 の JPEG) は 3 種類あります。
   - **作品ページ・ブログ記事**: ビルド時に自動生成されます (キービジュアルまたは日付 + タイトル入り、`src/utils/ogImage.ts`)。作品や記事を追加するだけで作られます。専用の画像を使いたい場合は `src/assets/{works|blog}/{slug}/ogp.{png|jpg|webp}` を置くと、そちらが優先されます (1200×630 に切り抜かれます)。
   - **固定ページ (トップ・ABOUT など)**: ページごとのファーストビュー画像を `public/og/` に置きます。デザインや内容を変えたら `npm run build && npm run ogp:pages` で撮り直してください。Chrome が見つからない場合は `CHROME_PATH` で指定します。撮影対象を追加する場合は `src/utils/pageOgImage.ts` に登録します。
-  - **スクリーンショットがないページ**: サイト共通の `public/og-image.jpg`。ロゴを差し替えたら `node scripts/generate-og-image.mjs` で再生成してください。
+  - **スクリーンショットがないページ**: サイト共通の `public/og-image.jpg`。元のロゴは `src/assets/og-image-logo.webp` で、差し替えたら `node scripts/generate-og-image.mjs` で再生成してください。
 - サイト名・SNS アカウント・説明文などは `src/data/site.ts` で管理しています。`public/manifest.json` の `name` / `short_name` / `theme_color` も合わせて更新してください。
 
 ## コンテンツの更新
@@ -164,7 +170,7 @@ date: 2025/04/27
 - `date` は `YYYY/MM/DD` 形式 (ゼロ埋め) で書いてください。新しい順に並びます。
 - URL: `https://bishojo.gsk-tsukuba.net/blog/{slug}/` (一覧は `/blog/`、トップページには最新 3 件が表示されます)
 - 画像などのアセット: `src/assets/blog/{slug}/` に置き、`![説明](../../assets/blog/{slug}/fuga.png)` で参照できます。
-- 旧 URL の転送: `/news/` → `/blog/`、`/contact/` → `/members/`、`/character/` → `/` (`astro.config.mjs` の `redirects`)。問い合わせ先は公式 X の DM のみで、キャラクターページは廃止しました (びしょげちゃんはトップのファーストビューにいます)。
+- 旧 URL の転送: `/news/` → `/blog/`、`/contact/` → `/members/`、`/character/` → `/` (`astro.config.mjs` の `redirects`)。問い合わせ先は公式 X の DM のみで、キャラクターページは廃止しました (びしょげちゃんはトップのファーストビューと ABOUT の「イメージキャラクター」にいます)。
 
 ### 作品（works）
 

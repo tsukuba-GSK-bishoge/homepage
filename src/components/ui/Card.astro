@@ -8,30 +8,21 @@ interface Props extends HTMLAttributes<"div"> {
 const { as: Tag = "div", class: className, ...rest } = Astro.props;
 ---
 
-<Tag class:list={["card", className]} {...rest}>
+<Tag class:list={["card", "stitched", className]} {...rest}>
   <slot />
 </Tag>
 
 <style>
-  /* :where() lets callers override the default padding. */
+  /* :where() で詳細度を 0 にし、呼び出し側が class で padding などを上書きできるようにする */
   :where(.card) {
-    position: relative;
+    --stitch-inset: 7px;
+    --stitch-radius: var(--radius-card);
     padding: 2rem 2.25rem;
     background-color: var(--patch-bg);
     border: 2px solid var(--patch-edge);
-    border-radius: var(--radius-card);
 
-    @media screen and (max-width: 767.98px) {
+    @media (max-width: 767.98px) {
       padding: 1.6rem 1.35rem 1.5rem;
-    }
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 7px;
-      border: var(--stitch);
-      border-radius: calc(var(--radius-card) - 7px);
-      pointer-events: none;
     }
 
     > :global(:first-child) {

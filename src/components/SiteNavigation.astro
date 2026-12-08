@@ -24,7 +24,10 @@ const pathname = Astro.url.pathname;
         const current = pathname === tab.url ? "page" : "location";
 
         return (
-          <a href={tab.url} class:list={["tab", { selected: active }]} aria-current={active ? current : undefined}>
+          <a
+            href={tab.url}
+            class:list={["tab", { selected: active, stitched: active }]}
+            aria-current={active ? current : undefined}>
             <span class="en-text">{tab.text}</span>
             <span class="ja-text">{tab.jaText}</span>
           </a>
@@ -54,7 +57,7 @@ const pathname = Astro.url.pathname;
     padding: 0.9rem;
     width: 3.75rem;
     height: 3.75rem;
-    background-color: #ffffff;
+    background-color: var(--color-card);
     border: 2px solid var(--color-pink);
     border-radius: 50%;
     cursor: pointer;
@@ -132,6 +135,7 @@ const pathname = Astro.url.pathname;
   }
 
   .tab {
+    --stitch-radius: 1.25rem;
     position: relative;
     display: flex;
     align-items: baseline;
@@ -139,23 +143,14 @@ const pathname = Astro.url.pathname;
     padding: 0.7rem 1.25rem;
     background-color: rgb(255 255 255 / 0.6);
     border: 2px solid transparent;
-    border-radius: 1.25rem;
+    border-radius: var(--stitch-radius);
     color: inherit;
     text-align: left;
     text-decoration: none;
 
     &.selected {
-      background-color: #ffffff;
+      background-color: var(--color-card);
       border-color: var(--color-pink);
-
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 4px;
-        border: var(--stitch);
-        border-radius: calc(1.25rem - 6px);
-        pointer-events: none;
-      }
     }
   }
 
@@ -171,7 +166,7 @@ const pathname = Astro.url.pathname;
     color: var(--color-text-muted);
   }
 
-  @media (width < 768px) {
+  @media (max-width: 767.98px) {
     .toggle,
     .tab {
       transition: background-color 0.15s;
@@ -230,9 +225,8 @@ const pathname = Astro.url.pathname;
         background-color: rgb(255 255 255 / 0.5);
       }
 
-      &.selected::before {
-        inset: 3px;
-        border-radius: calc(1.25rem - 5px);
+      &.selected {
+        --stitch-inset: 3px;
       }
     }
 
@@ -258,7 +252,7 @@ const pathname = Astro.url.pathname;
   const list = menu?.querySelector<HTMLElement>(".list");
 
   if (menu && toggle && list) {
-    const narrow = matchMedia("(width < 768px)");
+    const narrow = matchMedia("(max-width: 767.98px)");
 
     const setOpen = (open: boolean) => {
       menu.classList.toggle("open", open);

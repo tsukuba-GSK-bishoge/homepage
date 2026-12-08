@@ -4,13 +4,14 @@ import type { CollectionEntry } from "astro:content";
 import Card from "./ui/Card.astro";
 import LinkButton from "./ui/LinkButton.astro";
 import { loadKeyVisual } from "../utils/keyVisual";
+import { workUrl } from "../utils/works";
 
 interface Props {
   work: CollectionEntry<"works">;
 }
 
 const { work } = Astro.props;
-const url = `/works/${work.id}/`;
+const url = workUrl(work.id);
 ---
 
 <Card as="article" class="work">
@@ -21,7 +22,7 @@ const url = `/works/${work.id}/`;
     widths={[360, 720]}
     sizes="(max-width: 767.98px) 90vw, 320px"
   />
-  <div class="text">
+  <div>
     <h2 class="title">
       <a href={url}>{work.data.title}</a>
     </h2>
@@ -41,7 +42,7 @@ const url = `/works/${work.id}/`;
     gap: 2.5rem;
     padding: 2rem;
 
-    @media screen and (max-width: 767.98px) {
+    @media (max-width: 767.98px) {
       grid-template-columns: 1fr;
       gap: 1.5rem;
       padding: 1.25rem;

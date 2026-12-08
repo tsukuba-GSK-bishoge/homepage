@@ -17,10 +17,6 @@ import SiteBrand from "./SiteBrand.astro";
     margin-top: auto;
     padding: 1.5rem var(--page-gutter) 1rem;
     background-image: var(--site-gradient);
-
-    :global(a:focus-visible) {
-      outline-color: var(--color-text);
-    }
   }
 
   .inner {
@@ -33,7 +29,7 @@ import SiteBrand from "./SiteBrand.astro";
     display: block;
     margin-top: 0.35rem;
     padding-top: 0.65rem;
-    border-top: 1px solid rgb(255 255 255 / 0.8);
+    border-top: var(--site-gradient-rule);
     color: var(--color-text);
     font-size: 0.8rem;
     line-height: 1.5;

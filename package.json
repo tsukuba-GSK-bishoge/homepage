@@ -1,7 +1,11 @@
 {
-  "name": "my-astro-project",
+  "name": "homepage",
+  "private": true,
   "type": "module",
   "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -25,10 +29,12 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@typescript-eslint/parser": "^8.74.0",
+    "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
     "prettier": "3.10.2",
-    "prettier-plugin-astro": "1.1.2"
+    "prettier-plugin-astro": "1.1.2",
+    "typescript-eslint": "^8.75.0"
   }
 }

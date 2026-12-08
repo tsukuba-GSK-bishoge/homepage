@@ -192,6 +192,7 @@ import Accent from "./ui/Accent.astro";
     transform: translateX(-50%) rotate(45deg);
   }
 
+  /* 縦線は .timeline 全体に引いているため、最後の項目に地の色を敷いて、最後の印より下に線が伸びないようにする */
   .timeline > li:last-child {
     background-color: var(--color-card);
   }

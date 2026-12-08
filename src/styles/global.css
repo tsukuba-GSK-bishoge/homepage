@@ -14,10 +14,14 @@
   --color-base: #fff9f3;
   --color-card: #ffffff;
   --color-action-hover: #fceef4;
+  /* ヘッダー・フッターのグラデーションの終点 (アプリコット)。ほかの場所には使わない */
+  --color-gradient-end: #ffdcca;
 
   --patch-bg: var(--color-card);
   --patch-edge: var(--color-pink);
-  --site-gradient: linear-gradient(to right, var(--color-pink), #ffdcca);
+  --site-gradient: linear-gradient(to right, var(--color-pink), var(--color-gradient-end));
+  /* ヘッダー・フッターのグラデーション上に引く白い区切り線 */
+  --site-gradient-rule: 1px solid rgb(255 255 255 / 0.8);
 
   --font-base: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
   --font-display: "CHI_SavannaG", var(--font-base);
@@ -76,6 +80,32 @@ b {
 img {
   max-width: 100%;
   height: auto;
+}
+
+/* 本文中のリンク (class の付いていない <a>。Markdown の本文も含む): 文字用ピンク + ピンクの下線 */
+main a:not([class]) {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-pink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/*
+ * 縁の少し内側をぐるっと一周する縫い目 (カード・選択中のタブ・X のボタン)。
+ * 要素側で --stitch-radius (角丸、既定はピル型) と --stitch-inset (縁から縫い目までの距離) を指定できる
+ */
+.stitched {
+  position: relative;
+  border-radius: var(--stitch-radius, 999px);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: var(--stitch-inset, 4px);
+    border: var(--stitch);
+    border-radius: max(0px, calc(var(--stitch-radius, 999px) - var(--stitch-inset, 4px)));
+    pointer-events: none;
+  }
 }
 
 .action-surface {

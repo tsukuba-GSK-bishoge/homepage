@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import pruneDist from "./src/integrations/pruneDist.ts";
 
 const redirects = {
   "/news/": "/blog/",
@@ -19,6 +20,7 @@ export default defineConfig({
       // リダイレクト用のページはサイトマップに載せない
       filter: (page) => !legacyPaths.has(new URL(page).pathname),
     }),
+    pruneDist(),
   ],
   // リンクにカーソルを合わせた (スマホではタップした) 時点で次のページを先読みし、ページ移動を速くする
   prefetch: {

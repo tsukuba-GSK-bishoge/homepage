@@ -5,6 +5,8 @@ on:
     branches:
       - master
   push:
+    branches:
+      - master
 
 jobs:
   check:
@@ -15,7 +17,9 @@ jobs:
       - name: Node Setup
         uses: actions/setup-node@v7
         with:
-          node-version: "latest"
+          # .node-version (開発環境・Dockerfile と同じメジャーバージョン) に揃える
+          node-version-file: .node-version
+          cache: npm
       - name: Node Packages Installation
         run: npm ci
       - name: Astro Check
@@ -24,3 +28,7 @@ jobs:
         run: npm run eslint:check
       - name: Prettier
         run: npm run format:check
+      # コンテンツの不備 (キービジュアルがない等) や OGP 画像の生成エラーを、マージ前に見つける。
+      # 非公開のフォントのサブモジュールは取得しないが、ビルドはできる
+      - name: Build
+        run: npm run build
