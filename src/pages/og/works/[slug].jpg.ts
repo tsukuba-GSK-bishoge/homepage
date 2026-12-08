@@ -1,13 +1,13 @@
-import type { APIRoute, GetStaticPaths } from "astro";
+import type { APIRoute, InferGetStaticPropsType } from "astro";
 import { getCollection } from "astro:content";
 import { renderWorkOgImage } from "../../../utils/ogImage";
 
-export const getStaticPaths = (async () => {
+export async function getStaticPaths() {
   const works = await getCollection("works");
-  return works.map((work) => ({ params: { slug: work.id }, props: { title: work.data.title } }));
-}) satisfies GetStaticPaths;
+  return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
+}
 
-export const GET: APIRoute = async ({ params, props }) => {
-  const image = await renderWorkOgImage(params.slug!, props.title as string);
+export const GET: APIRoute<InferGetStaticPropsType<typeof getStaticPaths>> = async ({ props: { work } }) => {
+  const image = await renderWorkOgImage(work.id, work.data.title);
   return new Response(new Uint8Array(image), { headers: { "Content-Type": "image/jpeg" } });
 };

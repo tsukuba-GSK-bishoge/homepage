@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { toIsoDate } from "../../utils/blog";
+
+interface Props extends HTMLAttributes<"time"> {
+  /** frontmatter の日付 (YYYY/MM/DD)。そのまま表示し、datetime 属性には ISO 形式を入れる */
+  date: string;
+}
+
+const { date, class: className, ...rest } = Astro.props;
+---
+
+<style>
+  /* <time> の後に <style> を置くと末尾に空白が出力されるため、<style> を先に書く */
+  /* :where() で詳細度を 0 にし、呼び出し側が class で文字の大きさなどを上書きできるようにする */
+  :where(.post-date) {
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+  }
+</style>
+
+<time class:list={["post-date", className]} datetime={toIsoDate(date)} {...rest}>
+  {date}
+</time>

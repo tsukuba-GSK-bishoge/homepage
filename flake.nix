@@ -15,7 +15,8 @@
       {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            nodejs
+            # .node-version・Dockerfile と同じメジャーバージョン
+            nodejs_24
             agent-browser
           ];
         };

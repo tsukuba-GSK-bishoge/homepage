@@ -4,9 +4,11 @@ import "../styles/global.css";
 import SiteCursor from "../components/SiteCursor.astro";
 import fs from "node:fs";
 import path from "node:path";
-import { PAGE_OG_IMAGES, PAGE_OG_WIDTH, PAGE_OG_HEIGHT } from "../utils/pageOgImage";
+import { PAGE_OG_IMAGES } from "../utils/pageOgImage";
 import {
   DEFAULT_OG_IMAGE,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
   SITE_DESCRIPTION,
   SITE_SHORT_NAME,
   SITE_TITLE,
@@ -14,8 +16,6 @@ import {
   TWITTER_ACCOUNT,
   type OgImage,
 } from "../data/site";
-
-export type { OgImage } from "../data/site";
 
 export interface Props {
   /** <title> と og:title。ページごとに固有のものを付ける */
@@ -43,7 +43,7 @@ const {
   jsonLd,
 } = Astro.props;
 
-// Astro renders the 404 route as a standalone file.
+// 404 ページは /404/ ではなく /404.html として出力される
 const pathname = Astro.url.pathname === "/404/" ? "/404.html" : Astro.url.pathname;
 const canonicalUrl = new URL(pathname, Astro.site).href;
 
@@ -53,14 +53,15 @@ const ogImage: OgImage =
   (screenshot && fs.existsSync(path.join(process.cwd(), "public", screenshot))
     ? {
         src: `/${screenshot}`,
-        width: PAGE_OG_WIDTH,
-        height: PAGE_OG_HEIGHT,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
         type: "image/jpeg",
-        alt: `${title}のファーストビュー`,
+        // "班について | サイト名" の区切り以降は画像の説明として冗長なので、ページ名だけを使う
+        alt: pathname === "/" ? `${SITE_TITLE} トップページ` : `「${title.split(" | ")[0]}」ページのファーストビュー`,
       }
     : DEFAULT_OG_IMAGE);
 const ogImageUrl = new URL(ogImage.src, Astro.site).href;
-// Script contents are parsed as HTML before the JSON is read.
+// <script> の中身は HTML として解釈されるため、"</script>" などで途切れないよう < をエスケープする
 const jsonLdText = jsonLd && JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
 ---
 
@@ -71,8 +72,8 @@ const jsonLdText = jsonLd && JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <!-- noindex のページに canonical を付けると矛盾したシグナルになるため、インデックスさせるページだけに付ける -->
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
 
     <!-- 見た目 -->
     <meta name="theme-color" content={THEME_COLOR} />

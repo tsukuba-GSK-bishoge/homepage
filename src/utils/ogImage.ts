@@ -7,14 +7,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import satori from "satori";
-import sharp from "sharp";
-import type { OgImage } from "../layouts/Layout.astro";
-import { SITE_SHORT_NAME, SITE_TITLE } from "../data/site";
+import sharp, { type Sharp } from "sharp";
+import {
+  BRAND_COLORS as COLORS,
+  BRAND_NAME,
+  OG_IMAGE_HEIGHT as OG_HEIGHT,
+  OG_IMAGE_WIDTH as OG_WIDTH,
+  SITE_SHORT_NAME,
+  SITE_TITLE,
+  type OgImage,
+} from "../data/site";
+import { keyVisualPath } from "./keyVisual";
 
-export const OG_WIDTH = 1200;
-export const OG_HEIGHT = 630;
-
-export type OgCollection = "works" | "blog";
+type OgCollection = "works" | "blog";
 
 const ROOT = process.cwd();
 const CUSTOM_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
@@ -31,13 +36,6 @@ function findCustomOgImage(collection: OgCollection, slug: string): string | und
   );
 }
 
-function findKeyVisual(slug: string): string | undefined {
-  const dir = path.join(ROOT, "src/assets/works", slug);
-  if (!fs.existsSync(dir)) return undefined;
-  const file = fs.readdirSync(dir).find((name) => /^keyvisual\.(jpe?g|png|gif|webp)$/.test(name));
-  return file && path.join(dir, file);
-}
-
 function loadFonts() {
   const fonts: { name: string; data: Buffer; weight: 400; style: "normal" }[] = [];
   const add = (name: string, file: string) => {
@@ -46,7 +44,7 @@ function loadFonts() {
     if (fs.existsSync(fullPath)) fonts.push({ name, data: fs.readFileSync(fullPath), weight: 400, style: "normal" });
   };
   add("CHI_SavannaG", "public/private-fonts/fonts/CHI_SavannaG-R.otf");
-  add("JK Gothic", "public/fonts/JKG-L_3.ttf");
+  add("JK Gothic", "src/assets/fonts/JKG-L_3.ttf");
   return fonts;
 }
 
@@ -69,7 +67,6 @@ const CARD_BORDER = 2;
 const CARD_WIDTH = OG_WIDTH - FRAME_PADDING * 2;
 const CARD_HEIGHT = OG_HEIGHT - FRAME_PADDING * 2;
 
-const COLORS = { text: "#4a3433", muted: "#85696a", accent: "#85696a", theme: "#f6cadd", stitch: "#f6cadd" };
 const DISPLAY_FONT = "CHI_SavannaG, JK Gothic";
 
 /** タイトルの長さに応じて文字サイズを決める */
@@ -85,9 +82,9 @@ function label(text: string): Node {
     "div",
     { display: "flex", alignItems: "center", gap: 18, fontFamily: DISPLAY_FONT, fontSize: 34, letterSpacing: 6 },
     [
-      h("span", { color: COLORS.theme, fontSize: 26 }, "×××"),
+      h("span", { color: COLORS.pink, fontSize: 26 }, "×××"),
       h("span", { color: COLORS.text }, text),
-      h("span", { color: COLORS.theme, fontSize: 26 }, "×××"),
+      h("span", { color: COLORS.pink, fontSize: 26 }, "×××"),
     ]
   );
 }
@@ -101,7 +98,7 @@ function footer(compact = false): Node {
       justifyContent: "space-between",
       alignItems: "center",
       paddingTop: 22,
-      borderTop: `2px dashed ${COLORS.stitch}`,
+      borderTop: `2px dashed ${COLORS.pink}`,
       fontFamily: "JK Gothic",
       fontSize: 22,
       color: COLORS.muted,
@@ -111,7 +108,7 @@ function footer(compact = false): Node {
       h(
         "span",
         { fontFamily: DISPLAY_FONT, fontSize: 28, color: COLORS.text, letterSpacing: 3, whiteSpace: "nowrap" },
-        "-Philia-"
+        `-${BRAND_NAME}-`
       ),
     ]
   );
@@ -125,13 +122,13 @@ function frame(children: Node): Node {
       width: OG_WIDTH,
       height: OG_HEIGHT,
       padding: FRAME_PADDING,
-      backgroundImage: "linear-gradient(to right, #f6cadd, #ffdcca)",
+      backgroundImage: `linear-gradient(to right, ${COLORS.pink}, ${COLORS.gradientEnd})`,
     },
     children
   );
 }
 
-const card = (style: Record<string, unknown>, children: unknown) =>
+const card = (children: unknown) =>
   h(
     "div",
     {
@@ -139,11 +136,10 @@ const card = (style: Record<string, unknown>, children: unknown) =>
       // satori では flexGrow だけだと子要素の幅で枠からはみ出すことがあるため、サイズを明示する
       width: CARD_WIDTH,
       height: CARD_HEIGHT,
-      backgroundColor: "#ffffff",
+      backgroundColor: COLORS.card,
       borderRadius: 32,
-      border: `${CARD_BORDER}px solid #f6cadd`,
+      border: `${CARD_BORDER}px solid ${COLORS.pink}`,
       overflow: "hidden",
-      ...style,
     },
     children
   );
@@ -183,6 +179,8 @@ function textColumn(params: { label: string; title: string; sub?: string; compac
   );
 }
 
+const toJpeg = (image: Sharp) => image.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+
 async function render(node: Node): Promise<Buffer> {
   fontsCache ??= loadFonts();
   const svg = await satori(node as Parameters<typeof satori>[0], {
@@ -190,11 +188,11 @@ async function render(node: Node): Promise<Buffer> {
     height: OG_HEIGHT,
     fonts: fontsCache,
   });
-  return sharp(Buffer.from(svg)).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+  return toJpeg(sharp(Buffer.from(svg)));
 }
 
 async function fromCustom(file: string): Promise<Buffer> {
-  return sharp(file).resize(OG_WIDTH, OG_HEIGHT, { fit: "cover" }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+  return toJpeg(sharp(file).resize(OG_WIDTH, OG_HEIGHT, { fit: "cover" }));
 }
 
 /** 作品ページの OGP 画像: 左にキービジュアル、右にタイトル */
@@ -204,30 +202,23 @@ export async function renderWorkOgImage(slug: string, title: string): Promise<Bu
 
   const IMAGE_WIDTH = 360;
   const IMAGE_HEIGHT = CARD_HEIGHT - CARD_BORDER * 2;
-  const keyVisual = findKeyVisual(slug);
-  const image = keyVisual
-    ? await sharp(keyVisual)
-        // 縦長・横長どちらのキービジュアルでも、人物など目立つ部分が残るように切り抜く
-        .resize(IMAGE_WIDTH, IMAGE_HEIGHT, { fit: "cover", position: sharp.strategy.attention })
-        .jpeg({ quality: 85 })
-        .toBuffer()
-    : undefined;
+  const image = await sharp(path.join(ROOT, keyVisualPath(slug)))
+    // 縦長・横長どちらのキービジュアルでも、人物など目立つ部分が残るように切り抜く
+    .resize(IMAGE_WIDTH, IMAGE_HEIGHT, { fit: "cover", position: sharp.strategy.attention })
+    .jpeg({ quality: 85 })
+    .toBuffer();
 
   return render(
     frame(
-      card(
-        {},
-        [
-          image
-            ? h("img", { width: IMAGE_WIDTH, height: IMAGE_HEIGHT, objectFit: "cover" }, undefined, {
-                src: `data:image/jpeg;base64,${image.toString("base64")}`,
-                width: IMAGE_WIDTH,
-                height: IMAGE_HEIGHT,
-              })
-            : null,
-          textColumn({ label: "WORKS", title, compact: Boolean(image) }),
-        ].filter(Boolean)
-      )
+      card([
+        h("img", { width: IMAGE_WIDTH, height: IMAGE_HEIGHT, objectFit: "cover" }, undefined, {
+          src: `data:image/jpeg;base64,${image.toString("base64")}`,
+          width: IMAGE_WIDTH,
+          height: IMAGE_HEIGHT,
+        }),
+        // 画像の横で幅が狭いため、フッターは短いサイト名にする
+        textColumn({ label: "WORKS", title, compact: true }),
+      ])
     )
   );
 }
@@ -237,5 +228,5 @@ export async function renderBlogOgImage(slug: string, title: string, date: strin
   const custom = findCustomOgImage("blog", slug);
   if (custom) return fromCustom(custom);
 
-  return render(frame(card({}, textColumn({ label: "BLOG", title, sub: date }))));
+  return render(frame(card(textColumn({ label: "BLOG", title, sub: date }))));
 }

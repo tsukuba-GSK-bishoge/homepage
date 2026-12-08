@@ -3,7 +3,7 @@ import type { InferGetStaticPropsType } from "astro";
 import { getCollection, render } from "astro:content";
 import PageLayout from "../../layouts/PageLayout.astro";
 import ContentArticle from "../../components/ContentArticle.astro";
-import { postUrl, toIsoDate } from "../../utils/blog";
+import { postUrl, toIsoDateTime } from "../../utils/blog";
 import { blogPosting } from "../../utils/structuredData";
 import { SITE_TITLE } from "../../data/site";
 import { ogImageFor } from "../../utils/ogImage";
@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { post }: InferGetStaticPropsType<typeof getStaticPaths> = Astro.props;
 const { Content } = await render(post);
-const publishedTime = toIsoDate(post.data.date);
+const publishedTime = toIsoDateTime(post.data.date);
 const ogImage = ogImageFor("blog", post.id, post.data.title);
 ---
 
@@ -34,10 +34,7 @@ const ogImage = ogImageFor("blog", post.id, post.data.title);
     datePublished: publishedTime,
     image: ogImage.src,
   })}>
-  <ContentArticle
-    title={post.data.title}
-    date={{ label: post.data.date, datetime: publishedTime }}
-    back={{ href: "/blog/", label: "ブログ一覧に戻る" }}>
+  <ContentArticle title={post.data.title} date={post.data.date} back={{ href: "/blog/", label: "ブログ一覧に戻る" }}>
     <Content />
   </ContentArticle>
 </PageLayout>

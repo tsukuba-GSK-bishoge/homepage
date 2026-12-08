@@ -1,4 +1,4 @@
-// src/assets/ (と OGP 画像の元になる public/og-image.webp) の画像のうち、大きすぎるものを縮小・再圧縮するスクリプト。
+// src/assets/ の画像のうち、大きすぎるものを縮小・再圧縮するスクリプト。
 //
 // 使い方: npm run optimize:images
 //
@@ -13,19 +13,11 @@ import sharp from "sharp";
 /** 本文幅 880px の 2 倍強。これより大きい画像はサイト上で使われない */
 const MAX_EDGE = 2400;
 const root = fileURLToPath(new URL("..", import.meta.url));
-const targets = [path.join(root, "src/assets"), path.join(root, "public/og-image.webp")];
+const assetsDir = path.join(root, "src/assets");
 
-function* walk(target) {
-  if (statSync(target).isFile()) {
-    yield target;
-    return;
-  }
-  for (const entry of readdirSync(target, { withFileTypes: true })) {
-    const full = path.join(target, entry.name);
-    if (entry.isDirectory()) yield* walk(full);
-    else if (/\.(png|jpe?g|webp)$/i.test(entry.name)) yield full;
-  }
-}
+const images = readdirSync(assetsDir, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.(png|jpe?g|webp)$/i.test(entry.name))
+  .map((entry) => path.join(entry.parentPath, entry.name));
 
 const jpeg = (image) => image.jpeg({ quality: 88, mozjpeg: true });
 const encode = {
@@ -36,7 +28,7 @@ const encode = {
 };
 
 let saved = 0;
-for (const file of targets.flatMap((target) => [...walk(target)])) {
+for (const file of images) {
   const { width = 0, height = 0, pages = 1 } = await sharp(file).metadata();
   if (pages > 1) continue;
   if (Math.max(width, height) <= MAX_EDGE) continue;

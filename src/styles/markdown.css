@@ -54,13 +54,6 @@
     font-size: 1rem;
   }
 
-  a {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-pink);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
   img {
     display: block;
     margin: 1.5em auto;
@@ -77,7 +70,7 @@
     border: 2px solid var(--color-pink);
     border-left-width: 6px;
     border-radius: 0.75em;
-    background-color: #ffffff;
+    background-color: var(--color-card);
     color: var(--color-text-muted);
 
     > :last-child {
@@ -121,7 +114,7 @@
     overflow-x: auto;
     border-spacing: 0;
     border-collapse: separate;
-    background-color: #ffffff;
+    background-color: var(--color-card);
     border: 2px solid var(--color-pink);
     border-radius: 0.75em;
 

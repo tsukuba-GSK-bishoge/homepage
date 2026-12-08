@@ -1,12 +1,14 @@
 ---
 import Card from "./ui/Card.astro";
 import LinkButton from "./ui/LinkButton.astro";
+import PostDate from "./ui/PostDate.astro";
 import "../styles/markdown.css";
 
 interface Props {
   title: string;
   back: { href: string; label: string };
-  date?: { label: string; datetime: string };
+  /** ブログ記事の日付 (YYYY/MM/DD) */
+  date?: string;
   play?: string;
 }
 
@@ -15,11 +17,7 @@ const { title, back, date, play }: Props = Astro.props;
 
 <Card as="article" class="article">
   <header class="header">
-    {date && (
-      <time class="date" datetime={date.datetime}>
-        {date.label}
-      </time>
-    )}
+    {date && <PostDate date={date} class="date" />}
     <h1 class:list={["title", { dated: date }]}>{title}</h1>
     {play && (
       <p class="play">
@@ -52,11 +50,8 @@ const { title, back, date, play }: Props = Astro.props;
 
   .date {
     display: inline-block;
-    color: var(--color-accent);
-    font-family: var(--font-display);
     font-size: 0.85rem;
     font-weight: bold;
-    letter-spacing: 0.1em;
   }
 
   .title {

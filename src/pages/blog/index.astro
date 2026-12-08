@@ -1,7 +1,8 @@
 ---
 import PageLayout from "../../layouts/PageLayout.astro";
 import Card from "../../components/ui/Card.astro";
-import { getSortedPosts, postUrl, toIsoDate } from "../../utils/blog";
+import PostDate from "../../components/ui/PostDate.astro";
+import { getSortedPosts, postUrl } from "../../utils/blog";
 
 const posts = await getSortedPosts();
 ---
@@ -14,9 +15,7 @@ const posts = await getSortedPosts();
       <li>
         <Card as="article" class="post action-surface">
           <a href={postUrl(post.id)} class="post-link">
-            <time class="date" datetime={toIsoDate(post.data.date)}>
-              {post.data.date}
-            </time>
+            <PostDate date={post.data.date} />
             <h2 class="title">{post.data.title}</h2>
             <p class="description">{post.data.description}</p>
             <span class="more" aria-hidden="true">
@@ -48,16 +47,9 @@ const posts = await getSortedPosts();
     color: inherit;
     text-decoration: none;
 
-    @media screen and (max-width: 767.98px) {
+    @media (max-width: 767.98px) {
       padding: 1.25rem;
     }
-  }
-
-  .date {
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    letter-spacing: 0.1em;
-    color: var(--color-accent);
   }
 
   .title {
