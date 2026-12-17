@@ -7,6 +7,9 @@ const works = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** 作品番号。頒布した順に 1 から振る通し番号で、一覧は大きい (新しい) 順に並ぶ。新作には今の最大値 + 1 を付ける。
+     * 自然数 (1 以上の整数) のみ受け付け、重複・欠番は getSortedWorks がビルド時に弾く */
+    workNumber: z.number().int().positive(),
     /** ブラウザで遊べる作品の URL (例: /works/{slug}/play/)。指定すると「ブラウザで遊ぶ」ボタンが表示される */
     play: z.string().optional(),
   }),

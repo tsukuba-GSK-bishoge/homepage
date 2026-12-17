@@ -29,7 +29,7 @@ CI runs `check`, `eslint:check`, `format:check` and `build` on every PR to maste
 **Content Collections** (`src/contents/`): Markdown files loaded via Astro's glob loader with Zod schema validation.
 
 - `blog/{slug}.md` — frontmatter: `title`, `description` (used for list excerpt + meta/OGP), `date` (`YYYY/MM/DD`, zero-padded, regex-validated). Pages: `/blog/` and `/blog/{slug}/`. Helpers in `src/utils/blog.ts` (`getSortedPosts`, `postUrl`, `toIsoDate` for `<time datetime>`, `toIsoDateTime` with `+09:00` for meta/JSON-LD).
-- `works/{slug}.md` — frontmatter: `title`, `description`, optional `play` (URL of the browser build, e.g. `/works/{slug}/play/` from a TyranoScript git submodule; shows a "ブラウザで遊ぶ" button); requires `src/assets/works/{slug}/keyvisual.{webp|png|jpg|jpeg|gif}`, loaded with `loadKeyVisual(slug)` (`src/utils/keyVisual.ts`). Helpers in `src/utils/works.ts` (`getSortedWorks` — playable works first, same order on home and `/works/` — and `workUrl`).
+- `works/{slug}.md` — frontmatter: `title`, `description`, `workNumber` (release order, 1 = oldest; give a new work the current max + 1; must be exactly 1..N with no duplicates or gaps — the schema enforces a positive integer, `getSortedWorks` fails the build otherwise), optional `play` (URL of the browser build, e.g. `/works/{slug}/play/` from a TyranoScript git submodule; shows a "ブラウザで遊ぶ" button); requires `src/assets/works/{slug}/keyvisual.{webp|png|jpg|jpeg|gif}`, loaded with `loadKeyVisual(slug)` (`src/utils/keyVisual.ts`). Helpers in `src/utils/works.ts` (`getSortedWorks` — newest `workNumber` first, same order on home and `/works/` — and `workUrl`).
 
 Code blocks are highlighted by Shiki (`github-light`, set in `astro.config.mjs`) only when the fence names a language (` ```c `).
 

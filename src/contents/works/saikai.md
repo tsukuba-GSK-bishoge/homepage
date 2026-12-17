@@ -1,5 +1,6 @@
 ---
 title: 再会をもう一度
+workNumber: 4
 description: 遠い世界の中でいまに思いをとどけるファンタジー
 ---
 
@@ -10,4 +11,5 @@ description: 遠い世界の中でいまに思いをとどけるファンタジ�
 ## 作品の内容
 
 ![Key Visual](../../assets/works/saikai/keyvisual.webp)
+
 遠い世界の中でいまに思いをとどけるファンタジー
