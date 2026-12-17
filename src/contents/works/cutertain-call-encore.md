@@ -10,7 +10,7 @@ description: 2026年夏コミ(C108)で頒布しました。シナリオ、イラ
 
 ## 作品の内容
 
-![Key Visual](../../assets/works/cutertain-call-encore/C108_.png)
+![Key Visual](../../assets/works/cutertain-call-encore/keyvisual.png)
 「私……舞台……やります……！」
 芝居が好きな桜羽場珊瑚は引っ込み思案。
 演劇の脚本家を志す大場明は自信過剰。
