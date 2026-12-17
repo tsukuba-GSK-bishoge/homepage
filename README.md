@@ -4,7 +4,19 @@
 
 このrepositoryを編集したい方の中でここに書いてあることが全くわからないという人はdocs/for-beginner.mdを見てください
 
-## 開発環境
+| 目次           | 内容                        |
+| -------------- | --------------------------- |
+| 開発者向け     | [リンク](#開発者向け)       |
+| コンテンツ更新 | [リンク](#コンテンツの更新) |
+
+
+- 更新履歴
+  - 2026/12: 旧 URL の転送: `/news/` → `/blog/`、`/contact/` → `/members/`、`/character/` → `/` (`astro.config.mjs` の `redirects`)。問い合わせ先は公式 X の DM のみで、キャラクターページは廃止しました (びしょげちゃんはトップのファーストビューと ABOUT の「イメージキャラクター」にいます)。
+
+
+## 開発者向け
+
+### 開発環境
 
 [Astro](https://astro.build/) で開発されています。コード品質のために以下を導入しています。
 
@@ -12,7 +24,7 @@
 - **[ESLint](https://eslint.org/)** — `.astro` / TypeScript / JavaScript のソースコード上の問題を発見・修正します。
 - **[Prettier](https://prettier.io/)** — ソースコードのフォーマットを統一します。
 
-## セットアップ
+### セットアップ
 
 Node.js 24 以上が必要です (開発・CI・本番のバージョンは `.node-version` に揃えています。Nix を使う場合は `nix develop` で用意されます)。
 
@@ -21,42 +33,42 @@ git clone --recurse-submodules https://github.com/tsukuba-GSK-bishoge/homepage.g
 npm install
 ```
 
-## コマンド一覧
+### コマンド一覧
 
-### 開発サーバの起動
+#### 開発サーバの起動
 
 ```bash
 npm run dev
 ```
 
-### 本番環境のプレビュー
+#### 本番環境のプレビュー
 
 ```bash
 npm run build # 本番ビルド
 npm run preview # ビルド結果のプレビュー
 ```
 
-### ファイルのフォーマット
+#### ファイルのフォーマット
 
 ```bash
 npm run format
 ```
 
-### コードのチェックと自動修正
+#### コードのチェックと自動修正
 
 ```bash
 npm run eslint
 ```
 
-### 型のチェック
+#### 型のチェック
 
 ```bash
 npm run check
 ```
 
-## CI/CD
+### CI/CD
 
-### CI（継続的インテグレーション）
+#### CI（継続的インテグレーション）
 
 `master` ブランチへの Pull Request 時に型チェック・ESLint・Prettier によるチェックとビルドが自動で走ります。チェックを通過しないと PR をマージできません。
 
@@ -75,11 +87,11 @@ npm run eslint
 npm run format
 ```
 
-### CD（継続的デプロイ）
+#### CD（継続的デプロイ）
 
 `master` ブランチへのマージ時に自動でデプロイされます。Docker イメージ（`release/Dockerfile`。Node 24 でビルド → nginx の安定版で配信）をビルドして GHCR に push し、さくらインターネット VPS 上の [Portainer](https://www.portainer.io/) 経由で反映されます。
 
-## ディレクトリ構成
+### ディレクトリ構成
 
 ```text
 src/
@@ -106,7 +118,7 @@ scripts/
 └── generate-og-image.mjs  # サイト共通の OGP 画像 (public/og-image.jpg) の生成
 ```
 
-## デザインとスタイルのルール
+### デザインとスタイルのルール
 
 デザインの世界観は「パッチワーク」— ジーンズに縫い付けたポケットや、つぎはぎの布です。色は少なく、クリーム色の地・ココアの文字・基本のピンクは 2 色 — 枠・縫い目・マーカーの `--color-pink` と、英字ラベル・日付・リンクの文字用 `--color-accent` — を使います。引用や表の見出しなど広い面はピンクで塗らず、白地にピンクの線で表します (アプリコットはヘッダーとフッターのグラデーションの端のみ)。強調は濃い色の文字ではなく、ピンクのマーカーです。カード (`Card`) は白い布 + 縁の少し内側を一周する縫い目で「縫い付けた布」に見せています。ヘッダーとフッターには同じ淡いグラデーションを使います。フッターにはヘッダーと共通のロゴ・班名を置き、その下にコピーライトを置きます。ごちゃごちゃしないよう、新しい装飾 (柄・傾き・タグなど) はむやみに足さないでください。枠は均一な太さ (2px) にし、下側だけ濃い影を付けるなどの立体的な表現は使いません。
 
@@ -131,7 +143,7 @@ scripts/
 - レスポンシブのブレークポイントは `768px` です。モバイルは `@media (max-width: 767.98px)`、PC は `@media (min-width: 768px)` と書きます (この幅未満でハンバーガーメニューに切り替わります)。
 - サイト内リンクは **末尾スラッシュ付き** (`/about/`) で書いてください (`astro.config.mjs` の `trailingSlash: "always"`)。スラッシュなしだと nginx でのリダイレクトが 1 回余分に発生します。
 
-## SEO・meta タグ
+### SEO・meta タグ
 
 `<head>` は `src/layouts/Layout.astro` でまとめて出力しています。ページごとに次の props を渡せます (`PageLayout` 経由でも同じ)。
 
@@ -156,6 +168,7 @@ scripts/
 ### ブログ（blog）
 
 `src/contents/blog/{slug}.md` を作成します。`{slug}` はアルファベット・ハイフン区切り推奨。
+例えば、`src/contents/blog/very-funny-adv-released.md` みたいに。
 
 ```md
 ---
@@ -167,10 +180,10 @@ date: 2025/04/27
 本文をここにMarkdown形式で書きます。
 ```
 
-- `date` は `YYYY/MM/DD` 形式 (ゼロ埋め) で書いてください。新しい順に並びます。
+- `date` は `YYYY/MM/DD` 形式 (ゼロ埋め, つまり `2026/01/01` みたいに。) で書いてください。新しい順に並びます。
 - URL: `https://bishojo.gsk-tsukuba.net/blog/{slug}/` (一覧は `/blog/`、トップページには最新 3 件が表示されます)
 - 画像などのアセット: `src/assets/blog/{slug}/` に置き、`![説明](../../assets/blog/{slug}/fuga.png)` で参照できます。
-- 旧 URL の転送: `/news/` → `/blog/`、`/contact/` → `/members/`、`/character/` → `/` (`astro.config.mjs` の `redirects`)。問い合わせ先は公式 X の DM のみで、キャラクターページは廃止しました (びしょげちゃんはトップのファーストビューと ABOUT の「イメージキャラクター」にいます)。
+  `![メインヒロインのビジュアル](../../assets/blog/very-funny-adv-released/main-heroine-visual.png)` みたいに。
 
 ### 作品（works）
 
