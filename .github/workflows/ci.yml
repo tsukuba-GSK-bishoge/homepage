@@ -7,28 +7,40 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
+  # flake-update.yml が、この名前のジョブの成功を待ってマージする
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-      - name: Node Setup
-        uses: actions/setup-node@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # .node-version (開発環境・Dockerfile と同じメジャーバージョン) に揃える
-          node-version-file: .node-version
-          cache: npm
+          persist-credentials: false
+      # flake.lock の更新も確認できるよう、開発環境 (nix develop) の中でチェックする
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - name: Node Packages Installation
-        run: npm ci
+        run: nix develop --command npm ci
       - name: Astro Check
-        run: npm run check
+        run: nix develop --command npm run check
       - name: ESLint
-        run: npm run eslint:check
+        run: nix develop --command npm run eslint:check
       - name: Prettier
-        run: npm run format:check
+        run: nix develop --command npm run format:check
       # コンテンツの不備 (キービジュアルがない等) や OGP 画像の生成エラーを、マージ前に見つける。
       # 非公開のフォントのサブモジュールは取得しないが、ビルドはできる
       - name: Build
-        run: npm run build
+        run: nix develop --command npm run build
+      # 本番と同じコンテナを動かし、各 URL の応答を確認する
+      - name: Start the Container
+        run: |
+          docker build --file release/Dockerfile --tag homepage .
+          docker run --detach --publish 8080:80 homepage
+      - name: Smoke Test
+        run: nix develop --command npm run test:smoke

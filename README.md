@@ -1,5 +1,15 @@
 # 筑波大学現代視覚文化研究会 美少女ゲーム制作班 公式ホームページ
 
+[![CI](https://github.com/tsukuba-GSK-bishoge/homepage/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/tsukuba-GSK-bishoge/homepage/actions/workflows/ci.yml)
+[![CD](https://github.com/tsukuba-GSK-bishoge/homepage/actions/workflows/cd.yml/badge.svg?branch=master)](https://github.com/tsukuba-GSK-bishoge/homepage/actions/workflows/cd.yml)
+[![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)](https://nginx.org/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
+[![ESLint](https://img.shields.io/badge/ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
+[![Prettier](https://img.shields.io/badge/Prettier-F7B93E?logo=prettier&logoColor=black)](https://prettier.io/)
+
 [https://bishojo.gsk-tsukuba.net/](https://bishojo.gsk-tsukuba.net/) にて公開されている公式ホームページです。
 
 このrepositoryを編集したい方の中でここに書いてあることが全くわからないという人はdocs/for-beginner.mdを見てください
@@ -21,15 +31,22 @@
 - **[`@astrojs/check`](https://github.com/withastro/language-tools)** — Astro / TypeScript の型チェックを行います。
 - **[ESLint](https://eslint.org/)** — `.astro` / TypeScript / JavaScript のソースコード上の問題を発見・修正します。
 - **[Prettier](https://prettier.io/)** — ソースコードのフォーマットを統一します。
+- **[lefthook](https://lefthook.dev/)** — コミット時に上記のチェックなどを自動で実行します ([コミット時のチェック](#コミット時のチェック-pre-commit))。
 
 ### セットアップ
 
-Node.js 24 以上が必要です (開発・CI・本番のバージョンは `.node-version` に揃えています。Nix を使う場合は `nix develop` で用意されます)。
+以下が必要です。Nix を使う場合は、どちらも `nix develop` で用意されます。
+
+- Node.js 24 以上 (開発・CI・本番のメジャーバージョンは `.node-version` に揃えています)
+- [gitleaks](https://github.com/gitleaks/gitleaks) (コミット時のチェックで使います。Windows は `winget install gitleaks`、macOS は `brew install gitleaks` で入ります)
 
 ```bash
 git clone --recurse-submodules https://github.com/tsukuba-GSK-bishoge/homepage.git
+cd homepage
 npm install
 ```
+
+コミット時のチェックを行う pre-commit フックも、`npm install` で登録されます。
 
 ### コマンド一覧
 
@@ -64,11 +81,42 @@ npm run eslint
 npm run check
 ```
 
+#### 起動テスト
+
+本番と同じ nginx のコンテナを動かし、全ページとその CSS・画像などが正しく返ってくるかを確認します (Docker が必要です)。
+
+```bash
+docker build -f release/Dockerfile -t homepage .
+docker run --rm -d -p 8080:80 --name homepage homepage
+npm run test:smoke
+docker stop homepage
+```
+
+### コミット時のチェック (pre-commit)
+
+[lefthook](https://lefthook.dev/) により、コミット時に以下が自動で実行されます。1 つでも失敗すると、コミットは中断されます。設定は [`lefthook.yml`](./lefthook.yml) にあります。
+
+| 名前        | 内容                                                                                |
+| ----------- | ----------------------------------------------------------------------------------- |
+| `build`     | ビルドが通るかの確認                                                                |
+| `fmt`       | コミット対象のファイルを Prettier で整形 (整形した結果は自動でコミットに含まれます) |
+| `gitleaks`  | コミット対象に API キーなどの秘密情報が含まれていないかの確認                       |
+| `lint`      | ESLint                                                                              |
+| `typecheck` | 型チェック (`astro check`)                                                          |
+
+コミットせずに実行する場合は、対象のファイルを `git add` してから以下を実行してください。
+
+```bash
+npx lefthook run pre-commit
+```
+
 ### CI/CD
+
+依存の自動更新も含めた全体の流れは [.github/WORKFLOW.md](./.github/WORKFLOW.md) にまとめています。
 
 #### CI（継続的インテグレーション）
 
-`master` ブランチへの Pull Request 時に型チェック・ESLint・Prettier によるチェックとビルドが自動で走ります。チェックを通過しないと PR をマージできません。
+`master` ブランチへの Pull Request 時に型チェック・ESLint・Prettier によるチェックとビルド、起動テストが自動で走ります。すべて通ったことを確認してからマージしてください。
 
 以下のコマンドを実行することで、手元でも事前に確認できます。
 
@@ -88,6 +136,16 @@ npm run format
 #### CD（継続的デプロイ）
 
 `master` ブランチへのマージ時に自動でデプロイされます。Docker イメージ（`release/Dockerfile`。Node 24 でビルド → nginx の安定版で配信）をビルドして GHCR に push し、さくらインターネット VPS 上の [Portainer](https://www.portainer.io/) 経由で反映されます。
+
+#### 依存パッケージの更新
+
+更新は自動で行われ、CI が通ると `master` にマージされて本番に反映されます。
+
+- **[Renovate](https://docs.renovatebot.com/)** (`renovate.json`): npm パッケージと GitHub Actions を、公開から 7 日待って更新し、土曜にマージします。`package.json` に書いてあるパッケージの脆弱性の修正は、待たずにマージします。
+- **`flake-update`** (`.github/workflows/flake-update.yml`): 毎週水曜に `flake.lock` を更新します (本番には影響しません)。
+- **`update-submodules`** (`.github/workflows/update-submodules.yml`): 毎日、サブモジュールの更新を確認して PR を作ります。マージは手動です。
+
+例外や、問題のある更新が入ったときの戻し方は [.github/WORKFLOW.md](./.github/WORKFLOW.md) を参照してください。
 
 ### ディレクトリ構成
 
@@ -113,7 +171,8 @@ src/
 scripts/
 ├── optimize-images.mjs    # 大きすぎる画像の縮小 (npm run optimize:images)
 ├── capture-page-ogp.mjs   # 固定ページの OGP 用スクリーンショットの撮影
-└── generate-og-image.mjs  # サイト共通の OGP 画像 (public/og-image.jpg) の生成
+├── generate-og-image.mjs  # サイト共通の OGP 画像 (public/og-image.jpg) の生成
+└── smoke-test.mjs         # 本番と同じコンテナの起動テスト (npm run test:smoke)
 ```
 
 ### デザインとスタイルのルール

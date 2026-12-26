@@ -2,7 +2,8 @@
 FROM node:24-slim AS builder
 WORKDIR /build
 COPY package.json package-lock.json ./
-RUN npm ci
+# --ignore-scripts は、git のないコンテナで prepare (lefthook install) が失敗するのを避けるため
+RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
 

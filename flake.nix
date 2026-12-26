@@ -18,6 +18,8 @@
             # .node-version・Dockerfile と同じメジャーバージョン
             nodejs_24
             agent-browser
+            # コミット時のチェック (lefthook.yml) で使う
+            gitleaks
           ];
         };
       }

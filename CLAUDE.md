@@ -16,9 +16,10 @@ npm run format       # Format with Prettier
 npm run format:check # Check formatting without modifying
 npm run optimize:images # Downscale src/assets images whose long edge exceeds 2400px
 npm run ogp:pages    # Capture the registered first-view OG images into public/og/ (run after build; needs Chrome)
+npm run test:smoke   # Check every sitemap page and its assets on the nginx container (default http://localhost:8080)
 ```
 
-CI runs `check`, `eslint:check`, `format:check` and `build` on every PR to master (without the submodules; the build still works). ESLint covers `.astro`, `.ts` and `.mjs` (`@eslint/js` + `typescript-eslint` + `eslint-plugin-astro` recommended).
+CI (job `check`, run inside `nix develop`) runs `check`, `eslint:check`, `format:check`, `build` and `test:smoke` (against the `release/Dockerfile` image) on every PR to master (without the submodules; the build still works). lefthook (`lefthook.yml`, installed by `npm install` via `prepare`) runs the type check, ESLint, Prettier on staged files, the build and gitleaks before each commit. ESLint covers `.astro`, `.ts` and `.mjs` (`@eslint/js` + `typescript-eslint` + `eslint-plugin-astro` recommended).
 
 ## Architecture
 
@@ -53,6 +54,8 @@ The ABOUT page embeds `PlanningGuide` at `/about/#planning`. The vertical timeli
 - Component styles are scoped `<style>`; avoid `<style is:global>`. Breakpoint: write `@media (max-width: 767.98px)` for mobile and `(min-width: 768px)` for desktop (no `screen and`, no range syntax).
 - Whitespace: a component whose template is `<span>…</span>` followed by `<style>` emits a trailing space; put `<style>` first (see `Accent.astro`).
 - Images: `image.layout: "constrained"` is set globally (srcset for Markdown images too). Give `<Image>` explicit `widths`/`sizes` (or `height`) — source images can be huge (key visual is 7179×10114).
+
+**Dependency updates** (details in `.github/WORKFLOW.md`; keep it in sync): Renovate (`renovate.json`) auto-merges npm and GitHub Actions updates on Saturdays, 7 days after release, once CI passes; `.github/workflows/flake-update.yml` updates `flake.lock` weekly through a PR it merges itself after the `check` job passes. npm versions are pinned exactly and actions are pinned to commit SHAs with a version comment. TypeScript stays on 6 (`astro check` does not support 7).
 
 **Deployment**: GitHub Actions builds a Docker image (`release/Dockerfile`, multi-stage: `node:24-slim` builder → `nginx:stable-alpine`; Node major is pinned to 24 in `.node-version`, CI, the Dockerfile, `flake.nix` and `engines`, so bump them together), pushes to GHCR, and deploys to a Sakura Internet VPS via Portainer on push to master. Nginx (`nginx/default.conf`) sits behind Traefik (TLS): `absolute_redirect off` keeps redirects on https, gzip is on, `/_astro/` is cached as immutable, and dotfiles return 404. `public/` is copied to `dist/` as-is, so the `pruneDist` integration (`src/integrations/pruneDist.ts`) deletes submodule junk (`.git`, `.github`, `.DS_Store`) and everything in `private-fonts/` except the font the site uses (it is a paid font — never publish the rest). `.dockerignore` keeps `node_modules`/`dist`/`.git` out of the build context.
 

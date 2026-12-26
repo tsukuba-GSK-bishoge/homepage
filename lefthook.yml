@@ -1,0 +1,14 @@
+# コミット時のチェック。詳しくは README.md
+pre-commit:
+  commands:
+    typecheck:
+      run: npm run check
+    fmt:
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    lint:
+      run: npm run eslint:check
+    build:
+      run: npm run build
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact
