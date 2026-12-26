@@ -16,8 +16,8 @@
 ## 依存の更新の流れ
 
 1. [Renovate](../renovate.json) が更新の PR を作る。
-2. PR で CI の `check` が動く。`check` は `nix develop` の中で各チェックを行い、最後に本番と同じ nginx のコンテナを動かして、全ページとその CSS・画像などの応答を確認する ([`smoke-test.mjs`](../scripts/smoke-test.mjs))。
-3. 通れば、Renovate がマージする。メジャー更新も含む。
+2. PR で CI の `check` と CodeQL (脆弱性につながるコードの検査) が動く。`check` は `nix develop` の中で各チェックを行い、最後に本番と同じ nginx のコンテナを動かして、全ページとその CSS・画像などの応答を確認する ([`smoke-test.mjs`](../scripts/smoke-test.mjs))。
+3. すべて通れば、Renovate がマージする。メジャー更新も含む。
 4. `cd.yml` がコンテナを作り、本番に反映される。
 
 ## 更新の時期
@@ -44,10 +44,10 @@ CI が落ちた PR は開いたまま残るので、手動で対応します。�
 
 1. `nix flake update` の結果で、`chore/update-flake-lock` ブランチから PR を作る。変更がなければ終わり。
 2. PR で CI が動くので、終わるのを待つ。
-3. 通ったらマージする。失敗したら PR は開いたまま残り、翌週また最新の状態で試す。
+3. CodeQL も通ったらマージする。失敗したら PR は開いたまま残り、翌週また最新の状態で試す。
 
 - PR は GitHub App (`ACTIONS_BOT_*` の secret) のトークンで作っています。標準の `GITHUB_TOKEN` で作った PR では CI が始まらないためです。
-- CI のジョブ名 `check` を変えるときは、`flake-update.yml` も直してください。
+- CI のジョブ名 `check` を変えるときは、`flake-update.yml` と `master` の ruleset も直してください。
 - リポジトリに 60 日間動きがないと、GitHub が定期実行を止めます。Actions の画面から再開できます。
 
 ## CI で見つからないもの
@@ -65,4 +65,5 @@ CI が落ちた PR は開いたまま残るので、手動で対応します。�
 - **Renovate の GitHub App**: このリポジトリを対象に入れておく。
 - **Dependabot alerts**: Renovate が脆弱性の修正を見つけるために使う。Dependabot 自身は PR を作らない。
 - **secret `ACTIONS_BOT_APP_ID` / `ACTIONS_BOT_PRIVATE_KEY`**: 非公開のサブモジュールの取得と、PR の作成に使う GitHub App。
-- **ruleset「protection/master」**: 今は無効になっている。CI が落ちた PR も手動ならマージできてしまうので、`check` が通っていることを確かめてからマージする。
+- **ruleset「protection/master」**: PR を必須にし、`check` と CodeQL が通るまでマージできないようにする。承認は不要。force push と `master` の削除は禁止。例外はなく、管理者にも適用される。
+- **CodeQL**: 設定の「Code scanning」の default setup で有効にしている (ワークフローのファイルはない)。
