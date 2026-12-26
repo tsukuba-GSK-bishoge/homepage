@@ -33,6 +33,7 @@
 
 - **TypeScript** は 6 系に留める。`astro check` が 7 に対応していないため。
 - **Node.js** は Renovate の対象にしない。メジャーバージョンを上げるときは、`.node-version`・`release/Dockerfile`・`flake.nix`・`package.json` の `engines` をまとめて手動で変える。
+- **`package.json` の `overrides`** で、`css-select`・`css-what`・`domutils` を修正版に上げている。`svgo` (`astro` の依存) が、脆弱性のある古いバージョンを求めるため。`svgo` が `css-select` 7 以降を使うようになったら消す。
 - **コンテナのベースイメージ** (`node:24-slim`・`nginx:stable-alpine`) はバージョンを固定していないので、デプロイのたびにその時点の最新が使われる。
 - **GitHub Actions** で、同じバージョンのままコミットだけが変わったときは、手動でマージする。タグの付け替えは改ざんの可能性があるため。
 
