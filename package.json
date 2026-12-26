@@ -17,24 +17,27 @@
     "format": "prettier --cache --write .",
     "format:check": "prettier --cache --check .",
     "ogp:pages": "node scripts/capture-page-ogp.mjs",
-    "optimize:images": "node scripts/optimize-images.mjs"
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "test:smoke": "node scripts/smoke-test.mjs",
+    "prepare": "lefthook install"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@astrojs/sitemap": "^3.7.7",
-    "@fontsource/zen-maru-gothic": "^5.3.2",
-    "astro": "^7.4.14",
-    "satori": "^0.64.3",
-    "sharp": "^0.35.6",
-    "typescript": "^6.0.3"
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource/zen-maru-gothic": "5.3.2",
+    "astro": "7.4.14",
+    "satori": "0.64.3",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.16.0",
-    "eslint-plugin-astro": "^3.2.3",
-    "globals": "^17.15.0",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.0",
+    "lefthook": "2.3.3",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "1.1.2",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "8.75.0"
   }
 }

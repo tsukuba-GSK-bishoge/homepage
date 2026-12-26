@@ -1,9 +1,42 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", ":pinAllExceptPeerDependencies", "helpers:pinGitHubActionDigests"],
   "timezone": "Asia/Tokyo",
-  "dependencyDashboard": false,
+  "dependencyDashboard": { "enabled": true },
   "prConcurrentLimit": 0,
   "schedule": ["* 0 * * *"],
-  "automergeSchedule": ["* * * * 6"]
+  "automerge": true,
+  "automergeSchedule": ["* * * * 6"],
+  "platformAutomerge": false,
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgePackageManagerSync": true,
+  "internalChecksFilter": "strict",
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "automerge": true,
+    "automergeSchedule": ["at any time"],
+    "minimumReleaseAge": null
+  },
+  "packageRules": [
+    {
+      "description": "`astro check` は TypeScript 7 に対応していない: https://github.com/withastro/astro/tree/main/packages/language-tools/ts-content-mapper#usage",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Node.js はメジャーバージョンだけを指定していて、上げるときは .node-version・Dockerfile・flake.nix・engines を手動でそろえる",
+      "matchPackageNames": ["node"],
+      "enabled": false
+    },
+    {
+      "description": "GitHub Actions で同じバージョンのままコミットだけが変わったときは、改ざんの可能性があるので手動で確認する",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": false
+    }
+  ]
 }
