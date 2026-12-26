@@ -72,7 +72,9 @@ async function connect(url) {
 
   socket.addEventListener("message", ({ data }) => {
     const message = JSON.parse(data);
-    pending.get(message.id)?.(message);
+    // 応答待ちの id と一致するものだけを処理する (イベントの通知などには id がない)
+    const finish = pending.get(message.id);
+    if (typeof finish === "function") finish(message);
   });
   socket.addEventListener("close", () => {
     for (const finish of pending.values()) {
