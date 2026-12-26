@@ -22,9 +22,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # gitleaks で全履歴を調べる
       # flake.lock の更新も確認できるよう、開発環境 (nix develop) の中でチェックする
       - name: Install Nix
         uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      # コミット時のフック (lefthook) は省略できるので、秘密情報が含まれていないかをここでも確認する
+      - name: Gitleaks
+        run: nix develop --command gitleaks git --redact
       - name: Node Packages Installation
         run: nix develop --command npm ci
       - name: Astro Check

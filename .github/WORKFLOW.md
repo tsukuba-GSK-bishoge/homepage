@@ -4,12 +4,12 @@
 
 ## ワークフロー
 
-| ファイル                                                   | 動くとき                 | 内容                                                              |
-| ---------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------- |
-| [`ci.yml`](workflows/ci.yml)                               | `master` への PR と push | 型チェック・ESLint・Prettier・ビルド・起動テスト (`check` ジョブ) |
-| [`cd.yml`](workflows/cd.yml)                               | `master` への push       | コンテナを GHCR に、`release/` を `release` ブランチに push する  |
-| [`flake-update.yml`](workflows/flake-update.yml)           | 毎週水曜 12:00           | `flake.lock` を更新する PR を作り、CI が通ったらマージする        |
-| [`update-submodules.yml`](workflows/update-submodules.yml) | 毎日 9:00                | サブモジュールを更新する PR を作る (マージは手動)                 |
+| ファイル                                                   | 動くとき                 | 内容                                                                        |
+| ---------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| [`ci.yml`](workflows/ci.yml)                               | `master` への PR と push | gitleaks・型チェック・ESLint・Prettier・ビルド・起動テスト (`check` ジョブ) |
+| [`cd.yml`](workflows/cd.yml)                               | `master` への push       | コンテナを GHCR に、`release/` を `release` ブランチに push する            |
+| [`flake-update.yml`](workflows/flake-update.yml)           | 毎週水曜 12:00           | `flake.lock` を更新する PR を作り、CI が通ったらマージする                  |
+| [`update-submodules.yml`](workflows/update-submodules.yml) | 毎日 9:00                | サブモジュールを更新する PR を作る (マージは手動)                           |
 
 どれも Actions の画面から手動で実行できます。GitHub の都合で、定期実行は数時間遅れることがあります。
 
@@ -55,6 +55,12 @@ CI が落ちた PR は開いたまま残るので、手動で対応します。�
 - 見た目の崩れや、操作の不具合
 - フォントのサブモジュール (`public/private-fonts`) に関する不具合 (CI では取得しないため)
 - 待つ期間のうちに報告されなかった悪意のあるコード (脆弱性の修正と `flake.lock` は待たずに入る)
+
+## 秘密情報が見つかったとき
+
+`check` の gitleaks は、全履歴を調べます。リポジトリは公開なので、push した時点で漏れたものとして扱い、まずそのキーを無効にして作り直してください。後のコミットで消しても履歴に残るため、CI は通りません。ブランチの履歴から取り除いて push し直します。
+
+誤検出のときは、内容を確かめたうえで、表示された Fingerprint を `.gitleaksignore` に足します。
 
 ## 問題のある更新が公開されたとき
 
