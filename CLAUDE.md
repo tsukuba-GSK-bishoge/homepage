@@ -19,7 +19,7 @@ npm run ogp:pages    # Capture the registered first-view OG images into public/o
 npm run test:smoke   # Check every sitemap page and its assets on the nginx container (default http://localhost:8080)
 ```
 
-CI (job `check`, run inside `nix develop`) runs `check`, `eslint:check`, `format:check`, `build` and `test:smoke` (against the `release/Dockerfile` image) on every PR to master (without the submodules; the build still works). lefthook (`lefthook.yml`, installed by `npm install` via `prepare`) runs the type check, ESLint, Prettier on staged files, the build and gitleaks before each commit. ESLint covers `.astro`, `.ts` and `.mjs` (`@eslint/js` + `typescript-eslint` + `eslint-plugin-astro` recommended).
+CI (job `check`, run inside `nix develop`) runs gitleaks over the full history, `check`, `eslint:check`, `format:check`, `build` and `test:smoke` (against the `release/Dockerfile` image) on every PR to master (without the submodules; the build still works). lefthook (`lefthook.yml`, installed by `npm install` via `prepare`) runs the type check, ESLint, Prettier on staged files, the build and gitleaks before each commit. ESLint covers `.astro`, `.ts` and `.mjs` (`@eslint/js` + `typescript-eslint` + `eslint-plugin-astro` recommended).
 
 ## Architecture
 

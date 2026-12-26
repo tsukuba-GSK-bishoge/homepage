@@ -117,7 +117,7 @@ npx lefthook run pre-commit
 
 #### CI（継続的インテグレーション）
 
-`master` ブランチへの Pull Request 時に型チェック・ESLint・Prettier によるチェックとビルド、起動テストが自動で走ります。CodeQL による検査も行われ、すべて通らないと PR をマージできません。`master` への直接の push もできません。
+`master` ブランチへの Pull Request 時に gitleaks (秘密情報の検出)・型チェック・ESLint・Prettier によるチェックとビルド、起動テストが自動で走ります。CodeQL による検査も行われ、すべて通らないと PR をマージできません。`master` への直接の push もできません。
 
 以下のコマンドを実行することで、手元でも事前に確認できます。
 
